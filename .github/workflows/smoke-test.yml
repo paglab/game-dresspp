@@ -1,0 +1,175 @@
+name: Game Smoke Test
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke-test:
+    name: Game Smoke Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Playwright Chromium
+        run: |
+          mkdir -p /tmp/pw
+          npm --prefix /tmp/pw install --no-save playwright
+          /tmp/pw/node_modules/.bin/playwright install chromium
+
+      - name: Run self-contained and browser smoke tests
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: |
+          node - <<'EOF'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const http = require('node:http');
+          const path = require('node:path');
+          const { chromium } = require('playwright');
+
+          const rootDir = process.cwd();
+          const indexPath = path.join(rootDir, 'index.html');
+
+          // 1. Static self-contained checks
+          assert.ok(fs.existsSync(indexPath), 'index.html must exist at the repository root');
+          const html = fs.readFileSync(indexPath, 'utf8');
+          assert.ok(html.length > 1000, 'index.html appears unexpectedly small');
+          assert.match(html, /<!doctype html>/i, 'index.html must declare <!doctype html>');
+          assert.match(html, /<title>.*Field Flight.*<\/title>/is, 'index.html must keep a Field Flight <title>');
+
+          const externalAssetMatches = [
+            ...html.matchAll(/<script\b[^>]*\bsrc=["']\s*https?:\/\//gi),
+            ...html.matchAll(/<link\b[^>]*\brel=["'][^"']*stylesheet[^"']*["'][^>]*\bhref=["']\s*https?:\/\//gi),
+            ...html.matchAll(/<link\b[^>]*\bhref=["']\s*https?:\/\/[^>]*\brel=["'][^"']*stylesheet[^"']*["']/gi),
+          ];
+          assert.equal(
+            externalAssetMatches.length,
+            0,
+            'index.html must remain self-contained with no external script or stylesheet URLs'
+          );
+
+          const mimeTypes = {
+            '.html': 'text/html; charset=utf-8',
+            '.svg': 'image/svg+xml',
+            '.png': 'image/png',
+            '.js': 'text/javascript; charset=utf-8',
+            '.css': 'text/css; charset=utf-8',
+            '.json': 'application/json; charset=utf-8',
+          };
+
+          const server = http.createServer((req, res) => {
+            const urlPath = (req.url || '/').split('?')[0];
+            const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
+            const filePath = path.resolve(rootDir, rel);
+            if (!filePath.startsWith(rootDir) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+              res.writeHead(404);
+              res.end('Not found');
+              return;
+            }
+            const ext = path.extname(filePath).toLowerCase();
+            res.writeHead(200, { 'Content-Type': mimeTypes[ext] || 'application/octet-stream' });
+            fs.createReadStream(filePath).pipe(res);
+          });
+
+          async function runViewportSmoke(browser, baseUrl, label, viewport) {
+            const context = await browser.newContext({ viewport });
+            const page = await context.newPage();
+            const consoleErrors = [];
+            const pageErrors = [];
+            const externalRequests = [];
+
+            page.on('console', (msg) => {
+              if (msg.type() === 'error') consoleErrors.push(msg.text());
+            });
+            page.on('pageerror', (err) => pageErrors.push(String(err)));
+            page.on('request', (req) => {
+              const u = req.url();
+              if (/^https?:\/\//i.test(u) && !u.startsWith(baseUrl)) {
+                externalRequests.push(u);
+              }
+            });
+
+            const resp = await page.goto(baseUrl, { waitUntil: 'load' });
+            assert.ok(resp && resp.status() === 200, `${label}: expected HTTP 200`);
+
+            const title = await page.title();
+            assert.match(title, /Field Flight/i, `${label}: unexpected title "${title}"`);
+
+            const canvas = page.locator('canvas').first();
+            await canvas.waitFor({ state: 'visible', timeout: 10000 });
+            const box = await canvas.boundingBox();
+            assert.ok(box && box.width > 100 && box.height > 100, `${label}: canvas did not render cleanly`);
+
+            const overflow = await page.evaluate(() => ({
+              scrollWidth: document.documentElement.scrollWidth,
+              innerWidth: window.innerWidth,
+            }));
+            assert.ok(
+              overflow.scrollWidth <= overflow.innerWidth + 2,
+              `${label}: horizontal overflow detected (${overflow.scrollWidth}px > ${overflow.innerWidth}px)`
+            );
+
+            const launchBtn = page.getByRole('button', { name: /launch drone/i });
+            const resetBtn = page.getByRole('button', { name: /reset mission/i });
+            const helpBtn = page.getByRole('button', { name: /goals and how to play/i });
+
+            await launchBtn.waitFor({ state: 'visible', timeout: 5000 });
+            await resetBtn.waitFor({ state: 'visible', timeout: 5000 });
+            await helpBtn.waitFor({ state: 'visible', timeout: 5000 });
+
+            // Launch drone and verify mission progresses to flight/mapping stage
+            await launchBtn.click();
+            const skipBtn = page.getByRole('button', { name: /skip to mosaic/i });
+            await skipBtn.waitFor({ state: 'visible', timeout: 5000 });
+            await skipBtn.click();
+            await page.waitForTimeout(400);
+
+            // Reset mission via confirmation dialog and verify clean return to launch state
+            await resetBtn.click();
+            const confirmRestart = page.getByRole('button', { name: /^restart$/i });
+            await confirmRestart.waitFor({ state: 'visible', timeout: 5000 });
+            await confirmRestart.click();
+            await launchBtn.waitFor({ state: 'visible', timeout: 5000 });
+
+            assert.deepEqual(externalRequests, [], `${label}: unexpected external runtime requests`);
+            assert.deepEqual(pageErrors, [], `${label}: uncaught page errors`);
+            assert.deepEqual(consoleErrors, [], `${label}: console errors`);
+
+            console.log(`PASS [${label}]: ${title}, canvas ${Math.round(box.width)}x${Math.round(box.height)}, 0 errors`);
+            await context.close();
+          }
+
+          (async () => {
+            await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+            const { port } = server.address();
+            const baseUrl = `http://127.0.0.1:${port}`;
+            const browser = await chromium.launch();
+            try {
+              await runViewportSmoke(browser, baseUrl, 'desktop', { width: 1280, height: 800 });
+              await runViewportSmoke(browser, baseUrl, 'mobile', { width: 390, height: 844 });
+            } finally {
+              await browser.close();
+              server.close();
+            }
+          })().catch((err) => {
+            console.error(err);
+            process.exit(1);
+          });
+          EOF
