@@ -1,0 +1,1716 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#142d24">
+<meta name="referrer" content="no-referrer">
+<title>Field Flight · DRESSPP</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffcb4b' rx='8'/%3E%3Cpath d='M5 24 16 4 27 24 16 20Z' fill='%23133329'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152f26;--muted:#57695d;--paper:#fbfaf1;--dark:#102a22;--gold:#ffcc45;--line:#d5d9c9;--green:#1a593f;--glass:rgba(13,36,28,.92);--mono:Consolas,"Courier New",monospace}
+body{margin:0;background:#263820;color:var(--ink);font:16px/1.36 "Segoe UI",system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;accent-color:var(--green)}
+button,select{cursor:pointer;touch-action:manipulation}
+button{border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:650;border-radius:10px;padding:0 12px;min-height:44px;line-height:1.15}
+button:disabled{opacity:.52;cursor:default}
+button:not(:disabled):hover{filter:brightness(.94)}
+button:not(:disabled):active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #0064c8;outline-offset:3px;box-shadow:0 0 0 5px white!important}
+svg{width:20px;height:20px;vertical-align:middle;flex:none}
+p,h1,h2,h3{margin:0}b,strong{font-weight:720}
+a{color:var(--green);font-weight:650}
+[hidden]{display:none!important}
+small,.small{font-size:13px;line-height:1.4;color:var(--muted)}
+.sr{position:absolute;height:1px;width:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#screen{position:relative;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:1fr clamp(342px,28vw,410px);grid-template-rows:82px 1fr;gap:0 clamp(16px,2vw,40px);padding:0 clamp(20px,2.4vw,48px) 25px;isolation:isolate}
+#world,.fade{position:absolute;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none}
+.fade{z-index:-2;background:linear-gradient(180deg,rgba(6,23,17,.83),transparent 20%,transparent 75%,rgba(4,17,13,.52)),radial-gradient(ellipse at 42% 52%,transparent 52%,#091e185e)}
+header,.line,.group,.brand,.steps,.steps span,.nav,.tag,.inline,.legend,.actions,.choice,.scrub,.readout,.mark,.plot .caption,.credits{display:flex;align-items:center}
+.line,.readout,header{justify-content:space-between;gap:8px}
+.group{gap:7px}.inline,.actions{gap:10px}.actions>*{flex:1}
+header{grid-column:1/-1;color:white}
+.brand{font-size:clamp(23px,2.1vw,36px);font-weight:770;letter-spacing:-.05em;gap:12px;line-height:1.02;text-shadow:0 2px 6px #0005}
+.brand small{display:block;color:#ffefb5;font:bold 11px/1.25 var(--mono);letter-spacing:.18em;margin-top:5px}
+.brand svg{height:46px;width:46px;color:var(--gold);filter:drop-shadow(0 2px 5px #0005)}
+.steps{font-size:14px;gap:12px;background:#0d251fce;border:1px solid #ffffff36;border-radius:40px;padding:6px 16px 6px 7px;box-shadow:0 2px 12px #112c172e}
+.steps span{gap:7px;font-weight:650;color:#fff;white-space:nowrap}
+.steps i{display:grid;place-items:center;width:27px;height:27px;border:1px solid #ffffff80;border-radius:50%;font:600 14px var(--mono);color:#fff}
+.steps .active{color:var(--gold)}
+.active i{background:var(--gold);border-color:var(--gold);color:var(--dark)}
+.steps .done i{background:#e8f5de;color:var(--dark)}
+.steps i svg{width:17px}
+.steps em{width:20px;height:1px;background:#ffffff61}
+.nav{gap:10px}
+.nav button,.glass{background:var(--glass);color:white;box-shadow:0 4px 12px #0e190e33;border:1px solid #ffffff4a}
+.nav button{border-radius:24px;padding:0 15px;font-size:14px}
+.nav button:first-child{width:44px;padding:0}
+#map{position:relative;display:grid;grid-template-rows:44px minmax(425px,1fr) 52px;color:white;min-width:0}
+#plotArea{position:relative}
+#plots{position:absolute;inset:0;pointer-events:none}
+.plot{position:absolute;padding:0;display:grid;justify-items:center;gap:3px;align-content:center;filter:drop-shadow(0 2px 3px #14200fb3);pointer-events:none}
+button.plot{pointer-events:auto}
+.plot .caption{background:#0d261ffc;box-shadow:0 1px 5px #0d231f75;gap:7px;padding:5px 10px 5px 6px;border-radius:8px;border:1px solid #ffffffa8;white-space:nowrap;font-size:clamp(12px,1vw,16px);font-weight:670;color:white}
+.mark{min-width:28px;height:23px;padding:0 5px;font:bold 14px/1 var(--mono);background:#d1f58a;color:#142620;border-radius:20px;justify-content:center}
+.mark.B{background:#ffcf73;border-radius:5px}
+.plot.chosen .caption,button.plot:hover .caption{outline:3px solid var(--gold);outline-offset:2px}
+.value{font:bold 14px var(--mono);background:var(--paper);color:var(--ink);padding:3px 7px;border-radius:5px}
+.value svg{height:14px;width:14px;margin-right:4px;vertical-align:-2px}
+#maptop,#mapfoot{position:relative;gap:10px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+#maptop>* ,#mapfoot>*{pointer-events:auto}
+.badge,.maptool{border-radius:25px;padding:9px 14px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:650}
+.badge svg{color:#ffda69}
+.mono{font:600 13px var(--mono);letter-spacing:.025em}
+#mapfoot{justify-content:flex-start}
+.compass{display:grid;justify-items:center;font:bold 13px var(--mono);line-height:1;color:white;text-shadow:0 1px 4px #000}
+.compass svg{width:32px;height:32px;filter:drop-shadow(0 2px 3px #192816);transform:rotate(-8deg)}
+.scale{border:2px solid white;border-top:0;width:100px;height:7px;box-shadow:0 2px 2px #1225}
+.ruler{text-align:center;font:bold 12px/1.6 var(--mono);text-shadow:0 1px 4px #000;margin-left:4px}
+#legend{margin-left:auto}
+.legend{gap:13px;background:var(--glass);border-radius:10px;padding:9px 12px;font-size:13px;box-shadow:0 1px 5px #0003}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.key{display:inline-block;width:14px;height:14px;background:#b9fa62;border-radius:3px;border:1px solid #fff9}
+.key.dirt{background:#273331}.key.gap{background:repeating-linear-gradient(130deg,#d9dbf8 0 3px,#5f5c80 3px 6px)}
+.dash{width:26px;height:3px;background:var(--gold);position:relative}
+.dash:after{content:"";position:absolute;left:8px;top:-3px;border:solid var(--gold);border-width:3px 3px 0 0;width:7px;height:7px;transform:rotate(45deg)}
+#panel{align-self:center;position:relative;background:var(--paper);padding:clamp(21px,1.9vw,31px);border:1px solid #fff9;border-radius:22px;box-shadow:0 16px 60px #10201566,0 1px 4px #142d1a42}
+.stack{display:grid;gap:19px}
+.dense{gap:13px}
+.tag{gap:8px;font:bold 13px/1.2 var(--mono);letter-spacing:.105em;text-transform:uppercase;color:var(--green)}
+.tag svg{width:20px;height:20px}
+h1,h2{font-size:clamp(26px,2.13vw,34px);line-height:1.12;letter-spacing:-.042em;font-weight:740;text-wrap:pretty}
+h2{font-size:25px}h3{font-size:17px}
+p{font-size:15px;line-height:1.41;color:#40534a}
+.head p,.head h1,.head h2{margin-top:11px}
+.head .tag+h1{margin-top:14px}
+hr{border:none;border-top:1px solid var(--line);margin:0}
+.choice{background:#e9ecdf;border-radius:11px;padding:4px;gap:4px;margin-top:8px}
+.choice button{padding:0 5px;flex:1;min-height:39px;font-size:15px;border-radius:8px;white-space:nowrap}
+.choice button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 2px 4px #142d1f2e}
+.choice button[aria-pressed=false]:hover,.secondary:hover{background:#f8f9ec}
+.choice.glass{background:var(--glass);border-radius:26px;margin:0;padding:4px;box-shadow:0 3px 10px #0004}
+.choice.glass button{border-radius:20px;padding:0 13px;font-size:14px;min-height:36px}
+.choice.glass button[aria-pressed=true]{background:var(--paper);color:var(--dark)}
+.choice.glass button:hover{color:var(--ink)}
+.control{font-size:16px;font-weight:660;letter-spacing:-.02em}
+.control svg{margin-right:3px;vertical-align:-5px;color:var(--green)}
+.readout{padding:0;gap:4px}
+.readout .mono{font-size:14px;color:var(--green)}
+.meter{height:9px;background:#dfe3d6;border-radius:10px;overflow:hidden;margin:10px 0 8px}
+.meter div{height:100%;background:var(--green);border-radius:inherit}
+.warn{color:#9e3e1a!important}
+.meter .warn{background:#c95219}
+.advice{min-height:37px;font-size:14px;color:#425b4b}
+.primary,.secondary{width:100%;font-size:16px;min-height:51px;letter-spacing:-.01em;border-radius:12px}
+.primary{color:#172b1e;background:var(--gold);box-shadow:0 3px 0 #ce9126;border:1px solid #ebad2e;font-weight:750}
+.primary svg{width:22px;height:22px}
+.primary:hover{box-shadow:0 3px 0 #ac7416,0 4px 14px #c88d3038}
+.secondary{background:#edf0e3;border:1px solid #bdc9b9;font-size:15px}
+.textbtn{padding:0 4px;min-height:36px;color:var(--green);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.textbtn svg{width:16px}
+#panel :focus:not(:focus-visible){outline:none}
+.note{padding:12px 14px;background:#e6eedb;border-radius:11px;font-size:14px;color:#244a37}
+.note strong{display:block;margin-bottom:3px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats strong{display:block;font:700 29px var(--mono);letter-spacing:-.045em}
+.track{font-size:14px}
+.toggle{width:100%;padding:0;justify-content:space-between}
+.toggle i{display:block;width:44px;border-radius:30px;background:#6c776c;padding:4px}
+.toggle i:before{content:"";display:block;width:19px;height:19px;border-radius:50%;background:white}
+.toggle[aria-checked=true] i{background:var(--green)}
+.toggle[aria-checked=true] i:before{margin-left:auto}
+.scrub{gap:10px}
+input[type=range]{margin:0;min-width:0;width:100%;cursor:pointer;height:34px}
+output{font:bold 15px var(--mono)}
+select{display:block;width:100%;border-radius:8px;padding:10px 9px;border:1px solid #aeb8a9;background:white;margin-top:7px;font-size:15px;min-height:44px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;font-weight:600;padding:7px 3px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+tbody th{font-weight:500}
+thead{color:var(--muted)}
+tfoot,.good{color:var(--green)}
+tfoot{font-size:16px}
+.score{display:inline-grid;place-items:center;width:73px;height:73px;flex:none;background:conic-gradient(var(--green) var(--pct),#dce1d2 0);border-radius:50%}
+.score b{display:grid;place-items:center;background:var(--paper);width:62px;height:62px;border-radius:50%;font:700 24px/1 var(--mono)}
+.score small{font-size:11px;line-height:1}
+.credits{flex-wrap:wrap;gap:5px 10px;font-size:13px;color:var(--ink)}
+.credits span{display:inline-flex;gap:4px;align-items:center}
+.credits svg{width:15px;height:15px}
+.links{display:flex;flex-wrap:wrap;gap:7px 13px;font-size:13px}
+dialog{max-width:min(445px,94vw);padding:24px;border:0;border-radius:20px;background:var(--paper);color:var(--ink);box-shadow:0 15px 65px #081e19aa}
+dialog::backdrop{background:#0b211cb8;backdrop-filter:blur(4px)}
+dialog p{margin:11px 0}
+dialog form{margin-top:20px}
+@media(min-width:851px) and (max-height:820px){
+ #screen{grid-template-rows:68px 1fr;padding-bottom:16px}
+ #panel{padding:20px 23px}.stack{gap:14px}.dense{gap:10px}
+ .head p,.head h1,.head h2,.head .tag+h1{margin-top:8px}
+ h1{font-size:26px}p{font-size:14px}.choice{margin-top:6px}
+
+ .brand svg{width:40px;height:40px}
+}
+@media(max-width:1050px){
+ .nav .helpname{display:none}.nav button{width:44px;padding:0}
+ .steps{gap:8px}.steps em{width:10px}
+ .plot .caption{gap:4px;padding:4px 6px 4px 4px}
+ .badge{font-size:13px;padding:8px 10px}
+}
+@media(max-width:850px){
+ body{background:var(--paper)}
+ #screen{display:block;padding:0;background:var(--paper)}
+ header{height:58px;padding:0 16px}
+ .brand{gap:8px;font-size:22px}.brand svg{width:36px;height:36px}.brand small{font-size:10px;line-height:1;margin-top:4px}
+ .steps{position:absolute;top:61px;left:50%;transform:translateX(-50%);font-size:12px;padding:4px 10px 4px 5px;gap:7px}
+ .steps i{width:20px;height:20px;font-size:11px}.steps span{gap:4px}.steps em{width:9px}.steps i svg{width:13px}
+ .nav{gap:5px}.nav button,.nav button:first-child{height:40px;width:40px;min-height:40px}
+ #map{height:clamp(326px,calc(78vw + 76px),595px);grid-template-rows:37px minmax(0,1fr) 43px;padding:0 10px;margin-bottom:10px}
+ .fade,#world{height:calc(clamp(326px,calc(78vw + 76px),595px) + 88px)}
+ #maptop{position:absolute;bottom:0;left:10px;right:10px;height:43px;z-index:1}
+ #plotArea{grid-row:2}
+ #mapfoot{grid-row:3;justify-content:flex-end;gap:4px}
+ .compass,.ruler,.desktop{display:none!important}
+ .badge{font-size:12px;padding:8px 10px;gap:5px}
+ .badge svg,.choice.glass svg{width:16px;height:16px}
+ .choice.glass{padding:3px;gap:2px}
+ .choice.glass button{font-size:13px;min-height:34px;padding:0 10px;gap:5px}
+ .legend{font-size:12px;gap:8px;padding:8px}
+ .legend span{gap:4px}.key{width:12px;height:12px}
+ .plot .caption{font-size:12px;gap:4px;padding:4px 6px 4px 4px;border-radius:6px}
+ .mark{font-size:12px;min-width:23px;height:19px;padding:0 3px}
+ .value{font-size:12px}
+ #panel{max-width:680px;margin:auto;padding:17px clamp(16px,5vw,36px) 24px;border:none;border-radius:18px 18px 0 0;box-shadow:none}
+ .stack{gap:13px}.dense{gap:11px}
+ .tag{font-size:12px;gap:6px}.tag svg{height:17px;width:17px}
+ h1{font-size:clamp(23px,5.9vw,28px)}h2{font-size:23px}
+ .head p,.head h1,.head h2,.head .tag+h1{margin-top:6px}
+ p,.advice{font-size:14px}.advice{min-height:0}
+ .choice{margin-top:6px}.choice button{min-height:36px}
+ .control{font-size:15px}
+ .meter{margin:7px 0}
+
+ #panel hr{display:none}
+}
+@media(max-width:400px){
+ .steps{gap:5px}.steps em{width:5px}
+ .plot .caption{font-size:11px;padding:3px 5px 3px 3px}
+ .choice.glass button{padding:0 8px}
+ .legend{font-size:11px;gap:5px;padding:8px 6px}
+ .key{width:10px;height:10px}
+ .readout .mono{font-size:13px}
+ .actions{gap:7px}
+}
+@media(max-width:355px){
+ .plot .name,.choice.glass svg{display:none}.steps{font-size:11px}
+ .plot .caption{padding:3px}
+ .legend{gap:4px}.badge{font-size:11px}.actions button{font-size:14px}
+}
+#event{min-height:86px}
+
+#guide canvas{width:100%;height:auto;display:block;border-radius:8px;image-rendering:pixelated}
+#guide .compare{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#guide .compare b{display:block;font-size:14px;margin-bottom:5px}
+#guide .samples{width:min(230px,100%);margin:10px auto}
+#guide .key{border-color:#314a38;margin-right:6px;vertical-align:-2px}
+#guide .explain{display:flex;justify-content:center;gap:12px;font-size:14px}
+@media(min-width:851px) and (max-width:980px){
+  .steps{font-size:13px;gap:7px}.steps em{width:6px}.nav{gap:4px}
+}
+@media(max-width:850px){
+ #screen[data-stage="plan"]{--mapH:clamp(313px,min(95vw,43svh),530px)}
+ #screen[data-stage="plan"] #map{height:var(--mapH);margin-bottom:5px}
+ #screen[data-stage="plan"] :is(.fade,#world){height:calc(var(--mapH) + 82px)}
+ #screen[data-stage="plan"] #panel{padding-block:12px}
+ #screen[data-stage="plan"] .stack{gap:10px}
+ #screen[data-stage="plan"] .brief .tag{display:none}
+ #screen[data-stage="plan"] h1{margin-top:0}
+ #screen[data-stage="plan"] .advice{font-size:13px}
+ #screen[data-stage="plan"] .choice{margin-top:3px}
+ #screen[data-stage="plan"] .meter{height:6px;margin:6px 0}
+ select{font-size:16px}
+}
+@media(max-width:355px){
+
+}
+@media(prefers-reduced-motion:no-preference){[data-stage="fly"] .plot{transition:opacity .15s}.primary,.secondary,.toggle i{transition:background .16s}.meter div{transition:width .25s}}
+
+/* Inspect · one aligned view of a selected plot. */
+#scope{display:none}
+#screen.detail #map{position:absolute;inset:0;visibility:hidden;pointer-events:none}
+#screen.detail .fade{background:linear-gradient(180deg,#071d18c7,#0b241e9e 45%,#102b21bd);backdrop-filter:blur(2px)}
+#screen.detail #scope{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;
+ --view:max(360px,min(69svh,calc((100svh - 280px)*.923),740px));color:white
+}
+#screen.detail{grid-template-columns: minmax(0,1fr) clamp(375px,31vw,440px);padding-bottom:18px}
+.instrument{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;
+ background:#102a22f7;border:1px solid #ffffff47;border-radius:20px;padding:12px;
+ box-shadow:0 12px 40px #0f190c66;width:min(100%,max(465px,calc(var(--view) + 26px)))}
+.switchplot,.toolbar,.zoomset,.modes,.switchplot button,.toolbar button,.coverkey,.sampleline,.tune,.pair,.checkitem,.pointnote{display:flex;align-items:center}
+.switchplot,.toolbar,.modes{width:100%;gap:8px;justify-content:space-between}
+.switchplot button,.toolbar button,.modes button{min-height:39px;font-size:14px;padding:0 10px;gap:6px;white-space:nowrap}
+.switchplot button,.toolbar button{border:1px solid #ffffff4a;border-radius:9px;background:#ffffff0b}
+.switchplot button:hover,.toolbar button:hover,.modes button:hover{background:#ffffff24}
+.switchplot svg,.toolbar svg{width:18px;height:18px}
+#pick{flex:1;margin:0;min-width:0;border:none;color:white;background:#2c473d;min-height:39px;padding:7px 4px 7px 10px;cursor:pointer;font-weight:650;font-size:16px;text-align:center;border-radius:9px}
+#pick option{background:var(--paper);color:var(--dark)}
+.modes{padding:3px;gap:2px;background:#081d18;border-radius:11px}
+.modes button{flex:1;border-radius:8px;padding:0 6px;min-height:35px}
+.modes button[aria-pressed=true],#dots[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#viewport{position:relative;width:min(100%,var(--view));aspect-ratio:12/13;overflow:hidden;border-radius:8px;box-shadow:0 0 0 1px #ffffff42;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#viewport.canPan{touch-action:none;cursor:grab}
+#viewport.canPan:active{cursor:grabbing}
+#viewport canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#splitter{position:absolute;top:0;bottom:0;left:50%;width:44px;transform:translateX(-50%);display:flex;justify-content:center;align-items:center;cursor:ew-resize;touch-action:none;outline-offset:-4px}
+#splitter:before{content:"";position:absolute;inset:0 auto;width:3px;background:white;box-shadow:0 0 0 1px #0b251b5e,1px 0 7px #0006}
+#splitter svg{z-index:1;border:2px solid white;border-radius:50%;width:37px;height:37px;padding:4px;color:#0d2f22;background:var(--gold);box-shadow:0 1px 6px #0008}
+#viewport:not(.canPan).split{cursor:ew-resize}
+#viewport.split #leftTag,#viewport.split #rightTag{display:block}
+#leftTag,#rightTag{display:none;position:absolute;top:10px;pointer-events:none;background:#071e18ec;letter-spacing:.04em;font:700 13px var(--mono);padding:5px 9px;border-radius:6px;border:1px solid #fffa}
+#leftTag{left:10px}#rightTag{right:10px}
+.zoomset{gap:4px}
+.zoomset button{min-width:39px}
+.zoomset #fit{padding:0 3px;border:none;background:none;min-width:47px;font:700 14px var(--mono)}
+#mapBtn,#expand{color:#fffcf2}
+#viewTip{font-size:12px;color:#dfeadf;text-align:center;margin:0}
+#dotNote{padding:8px 11px;margin-top:8px;background:#273f35;border-radius:8px;color:var(--paper);font-size:14px;width:100%}
+#dotNote b{color:#ffdc7f}
+#screen.wide header{display:none}
+#screen.wide{grid-template-rows:1fr;grid-template-columns: minmax(0,1fr) clamp(305px,26vw,392px);padding:6px 12px;gap:15px}
+#screen.detail.wide #scope{--view:max(370px,min(calc((100svh - 191px)*.923),1200px))}
+#screen.wide .instrument{gap:6px}
+#screen.wide #panel{padding:17px}
+#screen.wide .checks,#screen.wide #nextGoal,#screen.wide #review,#screen.wide #flightWarning,#screen.wide #hint{display:none}
+#screen.detail #panel{padding:clamp(18px,1.65vw,26px)}
+.inspector{gap:13px}
+.coverHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.coverHead h2{font-size:21px}
+#reading{font-size:clamp(32px,3vw,49px);font-weight:770;line-height:1.04;letter-spacing:-.055em;color:var(--green)}
+#forPlot{font:600 13px var(--mono);letter-spacing:.015em;color:var(--muted)}
+#coverage{display:flex;height:15px;border-radius:5px;overflow:hidden;background:#273331;box-shadow:0 0 0 1px #203b252f;margin:10px 0 6px}
+#coverage span{background:#a2e651}
+.coverkey{gap:8px;justify-content:space-between;font-size:13px;font-weight:650;margin-bottom:6px}
+.coverkey span{display:inline-flex;align-items:center;gap:5px}
+.coverkey .key{width:11px;height:11px;border-color:#15302640}
+#denominator{font-size:13px;line-height:1.4}
+.tuning{border-block:1px solid var(--line);padding-block:7px 5px}
+.tuning .toggle{min-height:40px}
+.tune{gap:12px;min-height:42px}
+.tune label{font-size:15px;white-space:nowrap;font-weight:650}
+.tune output{border-radius:7px;background:#e6eadb;color:var(--green);padding:5px 7px;text-align:center;min-width:41px}
+.tune .scrub{flex:1;min-width:0}
+#cut{height:36px}
+.tuneInfo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tuneInfo .textbtn{min-height:28px;font-size:13px}
+.tuneInfo small{font-size:12px}
+.inspector .textbtn{padding-inline:1px}
+.pair{gap:9px;justify-content:space-between;margin:0 0 6px}
+.pair small{font-size:14px}
+#checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.sampleline{width:100%;display:flex;justify-content:center;border:1px solid #bec9b7;min-height:45px;padding:9px 10px;font-size:14px;background:#edf0e3}
+.sampleline.active{background:var(--green);color:white;border-color:var(--green)}
+.sampleline span{display:flex;align-items:center;gap:5px}
+.sampleline svg{width:17px;height:17px}
+.sampleline.taken{display:grid;text-align:left;background:#e9efdf;gap:3px;grid-template-columns:1fr;padding-left:13px}
+.sampleline.taken small{font:500 13px/1.3 var(--mono);color:#43594a}.sampleline.taken span{color:var(--green)}
+.sampleline.taken strong{font:700 14px var(--mono)}
+#nextGoal{font-size:14px}
+#flightWarning{border-radius:9px;background:#f8e6cf;padding:6px 10px;font-size:13px;color:#7a3d12}
+#flightWarning button{color:#7a3d12;min-height:30px}
+#toPlot{min-height:44px}
+#hint{white-space:nowrap}
+#screen.detail #toPlot{display:none}
+#screen:not(.detail) .inspector :is(.tuning,#dotNote){display:none}
+#screen[data-stage="inspect"]:not(.detail) #panel{padding-top:14px}
+#guide .points{display:block;margin-top:12px;padding:12px;background:#e8eedb;border-radius:12px;font-size:14px}
+#guide .points b{color:var(--green)}
+.reportSteps{display:grid;gap:5px;font-size:14px}
+#scope:focus{outline:none;box-shadow:none!important}
+#reviewSheet,#results{gap:11px}
+#reviewSheet .head h2{margin-top:7px}
+#reviewSheet .head p{margin-top:6px}
+#reviewSheet .note{padding:10px 12px}
+#results .head h2{font-size:23px}
+#results .practice{font-weight:680;background:#e6eedb;padding:5px 8px;border-radius:6px;margin-bottom:7px}
+.scoreRows{display:grid;gap:4px}
+.criterion{padding:3px 1px;font-weight:600;font-size:14px}
+.criterion b{font:700 14px var(--mono)}
+.fix{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:500;gap:8px;
+ margin-top:5px;border-radius:8px;padding:5px 10px;background:#f9e9d7;color:#82380f}
+.fix button,#results .fix button{min-height:40px;font-size:13px;gap:3px;white-space:nowrap;color:#11452c}
+.fix button svg{width:15px}
+#results .links a{padding:4px 0}
+#reviewSheet .checkitem .textbtn{min-height:32px}
+#results small{line-height:1.28}
+#results .note{padding:10px 12px}
+#results td,#results th,#reviewSheet td,#reviewSheet th{padding-block:6px}
+.checkitem{justify-content:space-between;gap:7px;line-height:1.28}
+.checkitem .desc{flex:1}
+.checkitem .textbtn{min-height:29px;font-size:13px}
+.checkitem svg{width:16px;height:16px}
+#submit:disabled{opacity:.62}
+#results .note{font-size:14px}
+#results .actions .secondary{min-height:43px}
+#results .textbtn{font-size:14px;min-height:36px}
+#results .actions{gap:8px}
+#results .score b{gap:0;align-content:center}
+#results .score small{margin-top:2px}
+#screen[data-stage="result"] .steps span:last-child{color:#ffdc7f}
+@media(min-width:851px) and (max-height:790px){
+ .instrument{gap:7px;padding:10px}
+ #screen.detail #scope{--view:max(345px,min(calc((100svh - 264px)*.923),690px))}
+ #screen.detail #panel{padding:17px 19px}
+ .inspector{gap:10px}
+ .sampleline{min-height:41px;padding:7px 9px}
+ .tuning{padding-top:4px}
+ #screen[data-stage="review"] #panel,#screen[data-stage="result"] #panel{padding:16px 21px}
+ .reportSteps{gap:3px}.checkitem .textbtn{min-height:26px}
+}
+@media(min-width:851px) and (max-width:980px){
+ #screen.detail{grid-template-columns:minmax(0,1fr) 345px}
+ .switchplot button,.toolbar button{padding-inline:7px;font-size:13px}
+ .inspector{gap:11px}
+ .switchplot button svg{display:none}
+}
+@media(max-width:850px){
+ #screen.detail{padding:0;background:#16332a}
+ #screen.detail .steps{position:static;transform:none;padding:4px}
+ #screen.detail .steps span:not(.active),#screen.detail .steps em{display:none}
+ #screen.detail .steps .active{padding-right:7px}
+ #screen.detail header{padding:0 12px;min-height:48px;height:auto;gap:6px}
+ #screen.detail header .brand{font-size:19px;gap:6px}
+ #screen.detail .brand svg{width:29px;height:29px}
+ #screen.detail .brand small{font-size:9px}
+ #screen.detail .nav button{width:36px;height:36px;min-height:36px}
+ #screen.detail #scope{--view:clamp(255px,calc((100svh - 514px)*.923),485px)}
+ #screen.detail .fade,#screen.detail #world{height:100%}
+ #screen.detail #panel{margin-top:0;padding:8px clamp(14px,4vw,25px) 25px;max-width:640px}
+ #screen.detail .instrument{width:min(100%,max(450px,calc(var(--view) + 30px)));gap:7px;padding:6px 11px 10px;border:none;background:transparent;box-shadow:none}
+ .instrument .switchplot,.instrument .toolbar,.instrument .modes{gap:5px}
+ .switchplot button,.toolbar button,.modes button{min-height:36px;font-size:13px;padding:0 8px;gap:4px}
+ .modes button{min-height:33px;padding:0 4px}
+ .switchplot button svg{display:none}
+ #pick{min-height:36px;padding:5px 0 5px 4px;font-size:16px}
+ #viewTip{display:block;color:white;text-shadow:0 1px 5px #0e190e;font-weight:650}
+ #screen.wide{padding:0 0 10px}
+ #screen.detail.wide #scope{--view:clamp(max(312px,calc(100vw - 120px)),calc((100svh - 344px)*.923),760px)}
+ #screen.detail.wide .instrument{padding:6px 4px;gap:6px}
+ #screen.detail.wide #panel{padding-block:10px}
+ .inspector{gap:8px}
+ .inspector .checks{order:-1}.inspector #toPlot{order:-2}
+ .inspector .checks .pair{margin-bottom:3px}.inspector .checks h3{font-size:16px}
+ .sampleline.active{padding-inline:3px;font-size:13px}
+ .sampleline.taken{gap:2px;padding:6px 9px;min-height:80px}
+ .sampleline span{gap:3px}
+ .coverHead h2{font-size:18px}
+ #reading{font-size:35px}
+ #coverage{margin:6px 0;height:12px}
+ .coverkey{margin-bottom:3px}
+ .tuning{padding-block:1px}
+ .tune{min-height:36px}.tuning .toggle{min-height:38px}
+ .sampleline{min-height:44px}
+ #dotNote{font-size:13px}
+ #screen[data-stage="review"] #map,#screen[data-stage="result"] #map{height:clamp(295px,67vw,425px)}
+ #screen[data-stage="review"] :is(.fade,#world),#screen[data-stage="result"] :is(.fade,#world){height:calc(clamp(295px,67vw,425px) + 90px)}
+}
+@media(max-width:409px){
+ .switchplot button,.toolbar button{font-size:13px;padding:0 7px}
+ .switchplot #mapBtn{font-size:12px}
+ #pick{padding-left:0}
+ .coverkey{font-size:12px}
+ #denominator{font-size:12px}
+ .inspector .textbtn{font-size:13px}
+ .tuneInfo small{font-size:12px}
+ .checkitem{font-size:13px}
+}
+@media(max-width:365px){
+ #screen.detail .brand svg{width:24px;height:24px}
+ #viewTip{display:none}
+ #screen.detail .nav{gap:1px}
+ #screen.detail header{padding-inline:8px}
+ #screen.detail .instrument{padding-inline:7px}
+ #pick{font-size:14px}
+ .switchplot button{padding:0 5px;font-size:12px}
+ .toolbar button{font-size:12px}
+ .toolbar .zoomset button{min-width:34px}
+ #screen.detail #panel{padding-inline:12px}
+ .sampleline.active svg{display:none}
+ #screen[data-stage=inspect] .value{font-size:10px;padding-inline:3px}
+ #forPlot{font-size:12px}
+ .tuneInfo{gap:2px}.tuneInfo small{font-size:11px}
+ #results .textbtn{font-size:12px}
+}
+
+@media(min-width:851px) and (max-width:1180px){
+ .sampleline.active{padding:7px 3px;font-size:13px}
+}
+@media(min-width:600px) and (max-width:850px) and (min-height:690px){
+ #screen.detail:not(.wide){display:grid;grid-template-columns:minmax(0,1fr) 294px;padding:0 10px 12px;gap:0 12px;grid-template-rows:62px 1fr}
+ #screen.detail:not(.wide) #panel{padding:12px;border-radius:16px;margin:auto}
+ #screen.detail:not(.wide) #scope{--view:100%}
+ #screen.detail:not(.wide) .instrument{background:#102a22f7;border-radius:14px;padding:10px 7px;gap:10px}
+ #screen.detail:not(.wide) .switchplot button{font-size:12px;padding:0 4px}
+ #screen.detail:not(.wide) #pick{font-size:14px}
+ #screen.detail:not(.wide) #viewTip{display:none}
+ #screen.detail:not(.wide) .sampleline.active svg{display:none}
+ #screen.detail:not(.wide) .checks{order:0}
+ #screen.detail:not(.wide) .coverkey{font-size:11px;gap:2px}
+ #screen.detail:not(.wide) #denominator{font-size:12px}
+ #screen.detail:not(.wide) .tuneInfo small{font-size:11px}
+ #screen.detail:not(.wide) .tuneInfo button{font-size:12px}
+ #screen.detail:not(.wide) .tuneInfo{gap:2px}
+ #screen.detail:not(.wide) #nextGoal{font-size:13px}
+ #screen.detail:not(.wide) .steps{position:absolute;top:17px;left:50%;transform:translateX(-50%)}
+ #screen.detail:not(.wide) .nav .helpname{display:none}
+}
+@media(max-width:850px){
+ #screen:is([data-stage=review],[data-stage=result]){
+   display:flex;flex-direction:column;background:#142e23
+ }
+ #screen:is([data-stage=review],[data-stage=result]) #panel{
+   order:1;margin:43px auto 0;width:100%;border-radius:16px;padding:16px;
+ }
+ #screen:is([data-stage=review],[data-stage=result]) #map{order:2;margin:8px auto;width:100%;max-width:660px}
+ #screen:is([data-stage=review],[data-stage=result]) :is(#world,.fade){top:auto;bottom:0}
+ #screen:is([data-stage=review],[data-stage=result]) :is(#results,#reviewSheet){gap:9px}
+ #screen:is([data-stage=review],[data-stage=result]) .steps{z-index:2}
+ #results .fix button{white-space:normal;flex:none;max-width:110px}
+ #reviewSheet .checkitem .textbtn{font-size:12px}
+ #results .head h2{font-size:22px}
+ #results .head .tag{font-size:11px}
+}
+@media(min-width:851px) and (max-height:790px){
+ #reviewSheet,#results{gap:9px}
+ #reviewSheet .head h2{margin-top:5px}
+ #results td,#results th,#reviewSheet td,#reviewSheet th{padding-block:5px}
+ #reviewSheet .note,#results .note{padding:8px 11px}
+ #results .scoreRows{gap:1px}
+}
+@media(max-width:850px) and (min-width:600px){
+ #screen.detail.wide #panel{max-width:760px;padding:9px 14px;display:grid}
+ #screen.detail.wide .inspector{grid-template-columns:1fr 1fr;align-items:center;gap:14px}
+ #screen.detail.wide .tuning{border:0}
+ #screen.detail.wide #scope{--view:clamp(max(390px,calc(100vw - 245px)),calc((100svh - 275px)*.923),760px)}
+}
+@media(min-width:600px) and (max-width:652px){
+ #screen.detail:not(.wide) #pick{font-size:13px}
+}
+@media(max-width:355px){
+ #reviewSheet .checkitem{flex-wrap:wrap}
+ .fix{flex-wrap:wrap;gap:2px}
+ #results .fix button{min-height:32px;max-width:none}
+}
+@media(min-width:480px) and (max-width:599px){
+ #screen.detail:not(.wide) #scope{--view:clamp(290px,calc((100svh - 434px)*.923),435px)}
+ #screen.detail:not(.wide) #panel{padding:10px 12px}
+ #screen.detail:not(.wide) .inspector{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px}
+ #screen.detail:not(.wide) .inspector>:is(.checks,#nextGoal,#flightWarning,#review){grid-column:span 2;order:0}
+ #screen.detail:not(.wide) .coverkey{gap:4px;font-size:11px}
+ #screen.detail:not(.wide) .coverkey span{gap:3px}
+ #screen.detail:not(.wide) #reading{font-size:30px}
+ #screen.detail:not(.wide) #forPlot{font-size:11px;white-space:nowrap}
+ #screen.detail:not(.wide) #denominator{font-size:12px}
+ #screen.detail:not(.wide) .tuning{border:0;border-left:1px solid var(--line);padding-left:12px}
+ #screen.detail:not(.wide) .tune{gap:6px}
+ #screen.detail:not(.wide) .tune label{text-transform:capitalize}
+ #screen.detail:not(.wide) .tune label span{display:none}
+ #screen.detail:not(.wide) .tuneInfo{text-align:right;justify-content:flex-end}
+ #screen.detail:not(.wide) .tuneInfo small{display:none}
+ #screen.detail:not(.wide) .checks{border-top:1px solid var(--line)}
+}
+@media(min-width:600px) and (max-width:850px) and (max-height:689px){
+ #screen.detail:not(.wide) #scope{--view:300px}
+ #screen.detail .instrument{width:min(97%,520px)}
+}
+</style>
+</head>
+<body>
+<main id="screen">
+<canvas id="world" aria-hidden="true"></canvas><div class="fade"></div>
+<header>
+<div class="brand"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#ffcb4b" rx="8"/><path d="M5 24 16 4 27 24 16 20Z" fill="#133329"/></svg>
+<div>Field Flight<small>DRESSPP</small></div></div>
+<div class="steps" id="steps" aria-label="Mission progress"></div>
+<div class="nav"><button id="restart" aria-label="Reset mission" title="Reset mission"></button><button id="help" aria-label="How to play"></button></div>
+</header>
+<section id="map" aria-label="Simulated wheat trial, three blocks of two plots">
+<div id="maptop"></div><div id="plotArea"><div id="plots"></div></div>
+<div id="mapfoot"><div class="compass">N<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1L4 30 16 23 28 30Z" fill="#fff"/><path d="M16 1V23L28 30Z" fill="#f3bf3b"/></svg></div>
+<div class="ruler">5 m<div class="scale" id="scale"></div></div>
+<div id="legend"></div></div>
+</section>
+<section id="scope" aria-label="Plot comparison"></section>
+<section id="panel" aria-label="Mission controls"></section>
+</main>
+<dialog id="guide" aria-labelledby="modalTitle"></dialog>
+<div id="status" class="sr" role="status"></div>
+<noscript>Field Flight needs JavaScript to run this local simulation.</noscript>
+<script>
+'use strict';
+
+// Measurement model. One map unit is 4 cm. The hidden plant map uses 2 cm cells.
+const W=384,H=416, N=W*H, TAU=2*Math.PI;
+const names=['Aster','Briar'], limit=145, pad={x:-358,y:260};
+const clamp=(n,lo=0,hi=1)=>Math.max(lo,Math.min(n,hi));
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const round=n=>Math.round(n*10)/10;
+const percent=n=>round(n).toFixed(1)+'%';
+const signed=n=>(n>0?'+':'')+n.toFixed(1);
+function seeded(seed){
+ let x=seed|0;
+ return ()=>{x=(Math.imul(x,1664525)+1013904223)|0;return (x>>>0)/4294967296};
+}
+function noiseSource(seed){
+ const r=seeded(seed),a=Float32Array.from({length:65536},()=>r()-.5);
+ return (x,y)=>{
+   x+=1024;y+=1024;
+   const i=x|0,j=y|0,f=x-i,g=y-j,k=(i+j*256)&65535;
+   return (1-g)*((1-f)*a[k]+f*a[(k+1)&65535])+g*((1-f)*a[(k+256)&65535]+f*a[(k+257)&65535]);
+ };
+}
+function lightAt(x,y,shift){
+ const edge=4-.48*(x+160)+17*Math.sin(x/61+shift)+9*Math.sin(x/23)+5*Math.cos(y/16+x/11);
+ const s=clamp(.5+(y-edge)/105);
+ return .49+.51*s*s*(3-2*s);
+}
+function makePlot(i,type,target,seed,shift){
+ const rand=seeded(seed),noise=noiseSource(seed);
+ const px=i%3*224-320,py=i<3?-226:18;
+ const leaf=new Uint8Array(N),height=new Uint16Array(N),hist=new Uint32Array(4096);
+ const surface=new Uint8ClampedArray(N*4);
+ // Crop rows, gaps in emergence, tillers and fine leaf edges.
+ for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k++){
+   const row=x+noise(x/45,y/60)*3+noise(x/11,y/14)*2;
+   const growth=.46*Math.cos(TAU*(row+8)/16)+.68*noise(x/19,y/23)+.55*noise(x/6,y/5)
+     +.59*noise(x/3+y/6,y/2)+.55*noise((x-y*.45)/1.7,y/5)+.46*(rand()-.5);
+   const v=clamp(Math.round(2048+growth*1000),0,4095);height[k]=v;hist[v]++;
+ }
+ let cutoff=4095,total=0;
+ while(total+hist[cutoff]<N*target) total+=hist[cutoff--];
+ let count=0;
+ for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k++){
+   const z=height[k],green=z>=cutoff;
+   leaf[k]=+green;count+=+green;
+   const light=noise(x/24,y/17)*28+noise(x/5,y/6)*36+(rand()-.5)*36;
+   const glint=(z-2100)*.036 + (z-height[k-(x>0?1:0)])*.046;
+   const t=green?light+glint:light-((x>1&&leaf[k-2])?22:0);
+   const j=k*4;
+   surface[j]=green?97+t*1.07:151+t;
+   surface[j+1]=green?149+t:108+t*.82;
+   surface[j+2]=green?42+t*.48:65+t*.66;
+   surface[j+3]=255;
+ }
+ // A simulated independent field crew surveys 200 random point intercepts.
+ let hits=0;const points=[];
+ for(let n=0;n<200;n++){const q=Math.floor(rand()*N);points.push(q);hits+=leaf[q]}
+ return {i,type,id:(i%3+1)+(type?'B':'A'),name:names[type],x:px,y:py,shift,leaf,surface,
+         truth:count/N*100,observed:hits/2,points};
+}
+function makeField(caseNo){
+ const rand=seeded(4572+caseNo*167), shift=rand()*6.28, fav=caseNo%2;
+ const base=.54+rand()*.035,delta=.072+rand()*.045;
+ const offsets=[-.03,.042,-.01].map(x=>x+.02*(rand()-.5));
+ return [0,0,1,1,1,0].map((v,i)=>{
+   const type=v^fav,target=base+offsets[i%3]+(v===0?delta:0)+.04*(rand()-.5);
+   return makePlot(i,type,target,857*i+9037+caseNo*1231,shift);
+ });
+}
+function routeFor(alt,overlap){
+ const step=1-overlap/100,fw=10*alt,fh=7.5*alt;
+ const cols=Math.ceil(660/(fw*step)-1e-8)+1,rows=Math.ceil(470/(fh*step)-1e-8)+1;
+ const shots=[];
+ for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+   shots.push({x:-330+i*660/(cols-1),y:(235-j*470/(rows-1))*(i%2?-1:1)});
+ }
+ const distance=(470*cols+660)/25;
+ const cost=Math.ceil(10+alt/5+distance/3+shots.length*.35+2.5*(cols-1));
+ return {alt,overlap,cols,rows,fw,fh,shots,cost,gsd:alt/10,factor:alt/20};
+}
+function collect(p,route){
+ const f=route.factor,w=W/f,h=H/f,len=w*h;
+ const raw=new Uint8ClampedArray(len*4),signal=new Int16Array(len),illum=new Float32Array(len);
+ const label=new Uint8Array(len),mask=new Uint8ClampedArray(len*4);
+ const rand=seeded(152+p.i),a=p.surface;
+ let missing=0,shade=0;
+ for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k++){
+   const X=p.x+(x+.5)*f/2,Y=p.y+(y+.5)*f/2, L=lightAt(X,Y,p.shift);
+   illum[k]=L;if(L<.72)shade++;
+   // Low-overlap failure scenario. Weak matches near strip joins create holes.
+   const u=(X+330)*(route.cols-1)/660;
+   const seam=Math.abs((u+.035*Math.sin(Y/17)+.019*Math.cos(Y/6))%1-.5);
+   const lost=route.overlap<70 && seam<(.057+.054*Math.sin(Y/62+X/61)+rand()*.023);
+   if(lost){missing++;signal[k]=-999;continue}
+   let r=0,g=0,b=0;
+   for(let dy=0;dy<f;dy++)for(let dx=0;dx<f;dx++){
+     const j=((y*f+dy)*W+x*f+dx)*4;
+     r+=a[j];g+=a[j+1];b+=a[j+2];
+   }
+   const off=k*4, mult=L/(f*f);
+   raw[off]=r*mult+rand()*5-2.5;raw[off+1]=g*mult+rand()*5-2.5;
+   raw[off+2]=b*mult+rand()*5-2.5;raw[off+3]=255;
+   signal[k]=2*raw[off+1]-raw[off]-raw[off+2];
+ }
+ return {w,h,raw,signal,illum,mask,label,missing,valid:len-missing,shade:shade/len,
+   light:shade/len>.55?'Shade':shade/len<.1?'Sun':'Mixed'};
+}
+function classify(d,cut,balance){
+ let count=0;
+ for(let k=0;k<d.signal.length;k++){
+   if(d.signal[k]===-999){d.label[k]=2;continue}
+   const green=d.signal[k]>=(balance?cut*d.illum[k]:cut),j=k*4;
+   count+=+green;d.label[k]=+green;
+   d.mask[j]=green?185:39;d.mask[j+1]=green?250:51;d.mask[j+2]=green?98:49;d.mask[j+3]=255;
+ }
+ d.green=count;d.cover=100*count/d.valid;
+ return d.cover;
+}
+function summarize(plots){
+ return names.map((name,t)=>{
+   const group=plots.filter(p=>p.type===t).sort((a,b)=>a.i%3-b.i%3);
+   const vals=group.map(p=>p.data.cover),est=round(mean(vals)),truth=round(mean(group.map(p=>p.truth)));
+   const error=round(est-truth);
+   return {name,group,vals,est,truth,error,ok:Math.abs(error)<=5};
+ });
+}
+function grade(plots,checked,bias){
+ const summary=summarize(plots),[a,b]=summary;
+ const win=a.truth>b.truth?0:1,lead=a.est===b.est?-1:a.est>b.est?0:1;
+ const lights=checked.map(i=>plots[i].data.light);
+ const credit=[a.ok,b.ok,lead===win,plots.every(p=>!p.data.missing),
+    lights.includes('Sun')&&lights.includes('Shade'),bias==='shade'];
+ return {summary,win,lead,credit,points:credit.reduce((s,x,i)=>s+(x?(i<2?30:10):0),0)};
+}
+// End measurement model
+
+const $=id=>document.getElementById(id);
+function canvas(w,h){
+ const el=document.createElement('canvas');el.width=w;el.height=h;return el;
+}
+function raster(data,w,h,el=canvas(w,h)){
+ el.getContext('2d').putImageData(new ImageData(data,w,h),0,0);return el;
+}
+function rect(c,x,y,w,h,color,r=0){
+ c.fillStyle=color;
+ if(r){c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}else c.fillRect(x,y,w,h);
+}
+function ellipse(c,x,y,rx,ry,color,rot=0){
+ c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,rot,0,TAU);c.fill();
+}
+function stroke(c,x,y,u,v,col,size=1){
+ c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=col;c.lineWidth=size;c.stroke();
+}
+// The surrounding landscape is scenery. Measurements only use the six inner rectangles.
+function landscape(){
+ const scale=1.5, width=2000,height=1360;
+ const scene=canvas(width*scale,height*scale);
+ const c=scene.getContext('2d'),rand=seeded(88),noise=noiseSource(77317);
+ const img=c.createImageData(scene.width,scene.height);
+ for(let j=0,k=0;j<scene.height;j++)for(let i=0;i<scene.width;i++,k+=4){
+   const x=i/scale-width*.5,y=j/scale-height*.5;
+   const patch=noise(x/54,y/43), medium=noise(x/9,y/11), fleck=rand()-.5;
+   const v=patch*41+medium*31+fleck*44;
+   const xx=x+medium*5+patch*4,yy=y+medium*4+patch*5;
+   const side=Math.abs(xx),north=-yy;
+   let r,g,b;
+   if(yy>305&&yy<371){
+     // Gravel lane. Double wheel paths and the pale middle ridge.
+     const d=yy-338-patch*5;
+     const shade=17*Math.cos(d*.33)+8*noise(x/80,y/2);
+     r=192+v+shade;g=157+v*.93+shade;b=112+v*.85+shade;
+   }else if(yy<289&&north<272&&side<363){
+     let z=v+16*noise(x/3,y/3)+12*Math.cos(x*1.3);
+     if((side<331&&north<235&&yy<235)){
+       const edge=Math.min(Math.abs(yy),Math.abs(side-112));
+       z+=edge<10?9:-18;
+       if(edge<9)z-=Math.cos(edge*.9)*11;
+     }
+     r=165+z;g=118+z*.87;b=71+z*.69;
+   }else if((north>295||side>390||yy>392)&&!(yy>=288&&yy<=392)){
+     const gold=(x<0&&y<291||x>340&&y>370);
+     const angled=yy>371?y+x*.13:x+.04*y;
+     const lane=angled+patch*2+medium*1.7;
+     const tram=Math.abs(((lane+1920)%160)-77);
+     const t=(Math.abs(tram-17)<3?-51:0)+19*Math.sin(.94*lane)+8*Math.sin(.28*lane)
+      +v*1.43+30*(rand()-.5);
+     if(gold){r=200+t;g=157+t*.92;b=58+t*.46}
+     else{r=97+t*.82;g=128+t;b=42+t*.48}
+   }else{
+     let z=v*1.45+17*noise(x/2,y/2);
+     r=116+z;g=129+z;b=53+z*.61;
+   }
+   img.data[k]=r;img.data[k+1]=g;img.data[k+2]=b;img.data[k+3]=255;
+ }
+ c.putImageData(img,0,0);
+ c.scale(scale,scale);c.translate(width/2,height/2);
+ // Tractor turns on the headland.
+ for(const x of [-280,-83,111,294]){
+   for(const s of [-15,15]){
+     c.save();c.lineCap='round';c.beginPath();c.moveTo(x+s,222);
+     c.bezierCurveTo(x+s,253,x+s+10,261+s,x+112,261+s);
+     c.strokeStyle='#4a30193e';c.lineWidth=5;c.stroke();
+     c.setLineDash([1,2.1]);c.lineWidth=4;c.strokeStyle='#f9c9915c';c.stroke();c.restore();
+   }
+ }
+ for(let i=0;i<9500;i++){
+   const x=rand()*1540-770,y=rand()*930-465;
+   if(Math.abs(x)<364&&y>-270&&y<289||y>304&&y<372)continue;
+   stroke(c,x,y,x+rand()*2-1,y-rand()*4,rand()<.4?'#faf69d70':'#272f1478',.8+rand());
+ }
+ for(const x of [-343,-120,103,333]){
+   for(const y of [-242,242]){
+     stroke(c,x,y,x+6,y+5,'#341a0e73',2);rect(c,x-1,y-1,2,3,'#462d1c');
+     rect(c,x-2,y-2,5,3,'#fff2dc');
+     rect(c,x-1,y-2,2,3,'#f96129');
+   }
+ }
+ // Tie panels and a landing pad.
+ for(const [x,y] of [[-347,-249],[349,251],[-90,251],[261,-250]]){
+   rect(c,x-6,y-6,13,13,'#fffce7');rect(c,x-6,y-6,6.5,6.5,'#242721');rect(c,x+.5,y+.5,6.5,6.5,'#242721');
+ }
+ ellipse(c,pad.x+3,pad.y+3,28,28,'#27190064');ellipse(c,pad.x,pad.y,27,27,'#eb6622');
+ ellipse(c,pad.x,pad.y,23,23,'#fff8e6');ellipse(c,pad.x,pad.y,21,21,'#e87323');
+ for(const x of [-9,6])rect(c,pad.x+x,pad.y-12,4,24,'#fff8e6');
+ rect(c,pad.x-9,pad.y-2,18,4,'#fff8e6');
+ function tree(x,y,r){
+   const tint=rand()*25;
+   ellipse(c,x+r*.55,y+r*.7,r*1.07,r*.88,'#101e0d63',.55);
+   for(let i=0;i<32;i++){
+     const a=rand()*TAU,d=rand()*r*.87;
+     ellipse(c,x+r*.63+Math.cos(a)*d,y+r*.74+Math.sin(a)*d,r*.35,r*.26,'#121c1038');
+   }
+   ellipse(c,x,y,r*.9,r*.89,'#293919');
+   const parts=Array.from({length:34},()=>{const a=rand()*TAU,d=Math.sqrt(rand())*.93;
+     return [Math.cos(a)*d,Math.sin(a)*d,.17+rand()*.23]});
+   parts.sort((a,b)=>Math.hypot(b[0],b[1])-Math.hypot(a[0],a[1]));
+   for(const [dx,dy,size] of parts){
+     const u=x+r*dx,v=y+r*dy,s=r*size;
+     const light=clamp(.45-.39*(dx+dy)+rand()*.32);
+     ellipse(c,u+1,v+2,s,s*.86,'#1c2a15ad');
+     for(let i=0;i<39;i++){
+       const a=rand()*TAU,d=Math.sqrt(rand()),f=Math.cos(a)*d,g=Math.sin(a)*d;
+       const m=light*(.77-.31*(f+g))+rand()*.35;
+       ellipse(c,u+s*f,v+s*g,s*(.14+rand()*.26),s*.21,
+         `rgb(${22+78*m+tint} ${50+89*m} ${19+25*m})`,a);
+     }
+   }
+ }
+ // Hedgerows, shade trees and scattered scrub.
+ for(let i=0;i<115;i++){
+   let x=rand()*1320-660,y=rand()*10-284;
+   if(i%2){x=(i%4===1?-380:378)+rand()*8-4;y=rand()*500-260}
+   tree(x,y,3+rand()*7);
+ }
+ for(const [x,y,r] of [[-443,-180,61],[-424,-102,43],[-404,-46,35],[-385,-15,21],[-365,-295,38],[-309,-319,39],[-228,-300,24],[242,-300,37],[294,-307,48],[348,-281,35],[391,-230,49],[410,-160,30],[453,75,47],[431,119,38],[413,167,29],[-483,226,57],[-424,211,42],[-320,407,48],[-283,396,43],[-225,397,28],[111,418,37],[165,408,31],[226,437,62],[475,413,37]]){
+   tree(x,y,r);
+ }
+ // Parked field pickup, roof rack and equipment cases.
+ c.save();c.translate(183,283);c.rotate(-.05);
+ rect(c,-47,-16,115,53,'#39250d64',10);rect(c,-54,-21,112,46,'#312c1b7d',5);
+ for(const x of [-43,28])for(const y of [-25,19])rect(c,x,y,18,6,'#252621',2);
+ rect(c,-56,-22,112,44,'#646955',5);rect(c,-57,-22,110,41,'#eee8d8',5);
+ rect(c,-53,-20,42,37,'#454940',3);
+ for(let j=-15;j<18;j+=5)rect(c,-50,j,37,2,'#30342c');
+ rect(c,-48,-16,20,20,'#b67325',2);rect(c,-49,-17,18,18,'#edab31',2);
+ rect(c,-24,-10,11,22,'#1f322f',2);rect(c,-23,-9,9,20,'#688380',1);
+ rect(c,-8,-21,39,39,'#293c3d',5);
+ rect(c,2,-23,22,44,'#dbdccc',5);rect(c,-2,-19,23,34,'#fffdef',4);
+ rect(c,33,-17,16,30,'#f9f8ef',4);rect(c,52,-15,3,28,'#27332f',1);
+ for(const y of [-25,18])rect(c,16,y,6,6,'#28332a',2);
+ c.restore();
+ return scene;
+}
+function paintDrone(c,x,y,size,angle,t,air){
+ c.save();c.translate(x,y);c.scale(size/100,size/100);c.rotate(angle);
+ c.lineCap='round';
+ for(const a of [-1,1])for(const b of [-1,1]){
+   const u=a*30,v=b*31;
+   stroke(c,0,0,u,v,'#182022',11);
+   stroke(c,0,0,u,v,'#dbdcd1',7);
+   stroke(c,0,-1,u,v-1,'#fffff8',3);
+   stroke(c,u*.72,v*.72,u*.83,v*.83,'#f58529',7);
+   ellipse(c,u,v,8,8,'#111f22');ellipse(c,u,v-1,6,6,'#43565a');
+   ellipse(c,u,v,20,20,air?'#f7ffff34':'#1721232a');
+   c.save();c.translate(u,v);c.rotate(t*a*b+a*.65+b*.3);
+   ellipse(c,0,0,20,3,air?'#152329ab':'#18232b');
+   for(const d of [-1,1])ellipse(c,17*d,0,2,2,'#fff6d2');
+   ellipse(c,0,0,4,4,'#020a0a');ellipse(c,0,0,2.4,2.4,'#ccd5d5');c.restore();
+ }
+ rect(c,-8,-28,16,12,'#273033',3);rect(c,-5,-30,10,5,'#0e171c',2);
+ rect(c,-14,-21,28,48,'#182b2e',10);rect(c,-13,-23,26,45,'#bec9bf',9);
+ rect(c,-12,-23,23,42,'#fffdf3',8);rect(c,-9,-18,18,6,'#eb691c',3);
+ rect(c,-6,-6,12,17,'#e6e8df',3);
+ for(let j=0;j<4;j++)rect(c,-3,j*3-3,6,1.3,'#586266');
+ rect(c,-6,20,12,3,'#44ff9e',1);
+ c.restore();
+}
+
+let caseNo=0,plots,terrain,shadow,route,flight,stage,mode,chosen,cut,balance,checks,bias;
+let alt=40,overlap=75,firstScore=null,lens=newLens();
+const world=$('world'),c=world.getContext('2d'),rot=-8*Math.PI/180,cs=Math.cos(rot),sn=Math.sin(rot);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width:850px)');
+let sx,sy,scale,ratio,aw,ah,sceneBase=document.createElement('canvas'),frameId,stamp=0;
+function prepareField(){
+ plots=makeField(caseNo);
+ for(const p of plots)p.art=raster(p.surface,W,H);
+ const w=900,h=620,a=new Uint8ClampedArray(w*h*4);
+ for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){
+   a[k]=6;a[k+1]=12;a[k+2]=18;
+   a[k+3]=(1-lightAt(2*x-w,2*y-h,plots[0].shift))*255;
+ }
+ shadow=raster(a,w,h);
+}
+function shoot(){
+ for(const p of plots){
+   const d=p.data=collect(p,route);
+   d.rgb=raster(d.raw,d.w,d.h);
+   d.seg=canvas(d.w,d.h);d.ink=canvas(d.w,d.h);
+   d.guide=guidePoints(p);
+   d.initial=classify(d,80,false);
+   d.tint=new Uint8ClampedArray(d.mask.length);
+   for(let j=0;j<d.tint.length;j+=4){d.tint[j+1]=225;d.tint[j+2]=245}
+ }
+ recompute();
+}
+function recompute(){
+ for(const p of plots){
+   const d=p.data;classify(d,cut,balance);raster(d.mask,d.w,d.h,d.seg);
+   for(let k=0;k<d.label.length;k++)d.tint[k*4+3]=d.label[k]===1?190:0;
+   raster(d.tint,d.w,d.h,d.ink);
+ }
+}
+function drawPlot(ctx,p,what,x,y,w,h){
+ const d=p.data;
+ if(d.missing){
+   ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+   rect(ctx,x,y,w,h,'#dadcf1');
+   for(let j=x-h;j<x+w;j+=10*w/192)stroke(ctx,j,y+h,j+h,y,'#555577',5*w/192);
+   ctx.restore();
+ }
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(what==='mask'?d.seg:d.rgb,x,y,w,h);
+ ctx.imageSmoothingEnabled=true;
+}
+function assignView(ctx){
+ ctx.setTransform(ratio,0,0,ratio,0,0);
+ ctx.translate(sx,sy);ctx.scale(scale,scale);ctx.rotate(rot);
+}
+function position(){
+ const a=$('plotArea').getBoundingClientRect(),b=world.getBoundingClientRect();
+ if(!a.width||!a.height||!b.width||!b.height)return;
+ const flying=stage==='plan'||stage==='fly';
+ aw=a.width;ah=a.height;
+ scale=Math.min(aw/(flying?858:767),ah/(flying?680:588));
+ sx=a.left-b.left+aw/2;sy=a.top-b.top+ah/2-(flying?scale*14:0);
+ ratio=Math.min(2,window.devicePixelRatio||1);
+ world.width=sceneBase.width=Math.round(b.width*ratio);world.height=sceneBase.height=Math.round(b.height*ratio);
+ $('scale').style.width=125*scale+'px';
+ const base=sceneBase.getContext('2d');
+ assignView(base);
+ // Maintain a full bleed landscape even on very wide displays.
+ const extentX=Math.max(sx,b.width-sx)/scale,extentY=Math.max(sy,b.height-sy)/scale;
+ const radius=cs*extentX+Math.abs(sn)*extentY,high=cs*extentY+Math.abs(sn)*extentX;
+ for(let a=-Math.ceil((radius-1000)/2000);a<=Math.ceil((radius-1000)/2000);a++)
+ for(let j=-Math.ceil((high-680)/1360);j<=Math.ceil((high-680)/1360);j++){
+   base.save();base.translate(a*2000,j*1360);base.scale(a%2===0?1:-1,j%2===0?1:-1);
+   base.drawImage(terrain,-1000,-680,2000,1360);base.restore();
+ }
+ for(const p of plots){
+   const dx=p.x+96,dy=p.y+104;
+   const el=$('p'+p.i),w=Math.max(70,150*scale),h=Math.max(48,155*scale);
+   if(el){
+     el.style.left=(aw/2+scale*(dx*cs-dy*sn)-w/2)+'px';
+     el.style.top=(ah/2+scale*(dx*sn+dy*cs-(flying?14:0))-h/2)+'px';
+     el.style.width=w+'px';el.style.height=h+'px';
+   }
+   rect(base,p.x-4,p.y-4,200,216,'#503820ad');
+   base.drawImage(p.art,p.x,p.y,192,208);
+   for(let n=0;n<4;n++){
+     const x=p.x+(n%2?192:0),y=p.y+(n<2?0:208);
+     ellipse(base,x+2,y+2,3,2,'#43270089');
+     rect(base,x-1,y-1,3,3,'#fffae8');
+   }
+ }
+ render(performance.now());
+}
+function drawRoute(n){
+ const {shots,rows,cols}=route,weight=clamp(2.4/scale,1.8,4);
+ c.save();c.lineJoin='round';c.lineCap='round';
+ c.setLineDash([6,7]);stroke(c,pad.x,pad.y,shots[0].x,shots[0].y,'#ffe393',weight);c.setLineDash([]);
+ c.beginPath();
+ for(let i=Math.max(0,n-1);i<shots.length;i++)c.lineTo(shots[i].x,shots[i].y);
+ c.strokeStyle='#1d361ca3';c.lineWidth=weight*2.35;c.stroke();
+ c.strokeStyle=route.cost>limit?'#ff8752':'#ffd350';c.lineWidth=weight;c.stroke();
+ for(let i=0;i<cols;i++){
+   const k=i*rows;
+   if(k+rows<=n)continue;
+   const pt=shots[k],dy=i%2?1:-1;
+   c.save();c.translate(pt.x,0);c.scale(1,dy);
+   c.beginPath();c.moveTo(-6,-4);c.lineTo(0,4);c.lineTo(6,-4);
+   c.strokeStyle='#3b370c';c.lineWidth=weight+2;c.stroke();
+   c.strokeStyle='#ffdd67';c.lineWidth=weight;c.stroke();c.restore();
+ }
+ for(let i=n;i<shots.length;i++){
+   let p=shots[i],edge=i%rows===0||i%rows===rows-1;
+   const r=edge?weight*1.95:weight*1.18;
+   ellipse(c,p.x,p.y,r+1,r+1,'#4e4b19');ellipse(c,p.x,p.y,r,r,edge?'#fff9c9':'#ffe284');
+ }
+ c.restore();
+}
+function render(time){
+ c.resetTransform();c.drawImage(sceneBase,0,0);assignView(c);
+ const fly=stage==='fly',plan=stage==='plan',n=fly?flight.n:0;
+ if(!plan){
+   c.save();
+   if(fly){
+     const u=clamp(flight.progress*9);c.translate(-500*(1-u),-220*(1-u));
+   }
+   c.drawImage(shadow,-900,-620,1800,1240);c.restore();
+   if(fly){
+     // Display the inner tile assigned to each frame in the stitched mosaic.
+     for(const p of plots)rect(c,p.x,p.y,192,208,'#0f211ea8');
+     c.save();c.beginPath();
+     const w=660/(route.cols-1),h=470/(route.rows-1);
+     for(const pt of route.shots.slice(0,n))c.rect(pt.x-w/2-.6,pt.y-h/2-.6,w+1.2,h+1.2);
+     c.clip();
+   }
+   for(const p of plots)drawPlot(c,p,mode,p.x,p.y,192,208);
+   if(fly)c.restore();
+ }
+ for(const p of plots){
+   let selected=stage==='inspect'&&chosen===p.i;
+   c.strokeStyle=selected?'#ffdb4b':'rgba(255,251,217,.82)';
+   c.lineWidth=(selected?3:1.2)/scale;
+   c.strokeRect(p.x-1,p.y-1,194,210);
+   if(selected){
+     c.lineWidth=5/scale;
+     for(let dx of [0,1])for(let dy of [0,1]){
+       const x=p.x+192*dx,y=p.y+208*dy;
+       c.beginPath();c.moveTo(x+25*(1-2*dx),y);c.lineTo(x,y);c.lineTo(x,y+25*(1-2*dy));c.stroke();
+     }
+   }
+ }
+ if(plan||fly){
+   drawRoute(n);
+   const moving=fly?!flight.paused:!reduced.matches;
+   const t=moving?time/1000:0;
+   let x=pad.x,y=pad.y,angle=.18;
+   if(fly){
+     const pts=route.shots;
+     const a=pts[n-1]||pad,b=pts[n]||pad,u=flight.mix;
+     x=a.x+(b.x-a.x)*u;y=a.y+(b.y-a.y)*u;
+     angle=Math.atan2(b.x-a.x,a.y-b.y);
+     if(n>0&&u<.36){
+       const prev=pts[n-2]||pad,before=Math.atan2(a.x-prev.x,prev.y-a.y);
+       angle+=Math.atan2(Math.sin(before-angle),Math.cos(before-angle))*(1-u/.36);
+     }
+     for(const p of plots){
+       const near=Math.hypot(p.x+96-x,p.y+104-y)<Math.max(92,88/scale);
+       $('p'+p.i).style.opacity=near?'0':'1';
+     }
+     if(n>0&&n<pts.length){
+       const w=route.fw,h=route.fh;
+       rect(c,a.x-w/2,a.y-h/2,w,h,'#ffffe91d');
+       c.strokeStyle='#fff9c7bc';c.lineWidth=1.5/scale;c.strokeRect(a.x-w/2,a.y-h/2,w,h);
+       c.strokeStyle='#fff';c.lineWidth=4/scale;
+       for(let i of [-1,1])for(let j of [-1,1]){
+         let x=a.x+i*w/2,y=a.y+j*h/2;
+         c.beginPath();c.moveTo(x-i*22,y);c.lineTo(x,y);c.lineTo(x,y-j*22);c.stroke();
+       }
+     }
+   }
+   const size=clamp(100/scale,82,mobile.matches?138:124);
+   const hover=2.2*Math.sin(t*2.8);
+   c.save();c.globalAlpha=.48;c.filter='brightness(0)';paintDrone(c,x+(fly?26:10),y+(fly?34:14),size*.92,angle,t*4,false);c.restore();
+   paintDrone(c,x,y+hover,size,angle,t*(fly?24:5),fly);
+ }
+}
+function tick(t){
+ if(stage==='fly'&&!flight.paused){
+   const f=flight;
+   f.elapsed+=Math.max(0,Math.min(1000,t-f.previous))*f.speed;
+   f.previous=t;
+   f.progress=clamp(f.elapsed/f.duration);
+   const count=route.shots.length;
+   const s=f.progress<.9?f.progress/.9*count:count+Math.min(.999,(f.progress-.9)*10);
+   f.mix=s%1;
+   if(Math.floor(s)!==f.n){f.n=Math.floor(s);updateFlight()}
+   if(s>=count)$('remaining').textContent=timeText(limit-Math.round(route.cost*f.progress));
+   if(f.progress>=1){inspect();return}
+ }
+ if(t-stamp>(stage==='plan'?55:24)){
+   render(t);stamp=t;
+ }
+ if((stage==='plan'&&!reduced.matches)||(stage==='fly'&&!flight.paused))frameId=requestAnimationFrame(tick);
+}
+
+const icons={
+ expand:'M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6',
+ minus:'M5 12h14',plus:'M5 12h14M12 5v14',
+ drag:'M8 7l-5 5 5 5m8-10 5 5-5 5',
+ grid:'M4 4h16v16H4ZM9 4v16m6-16v16M4 9h16M4 15h16',
+ restart:'M3 11a9 9 0 1 1 2.7 7M3 4v7h7',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14M12 17h.01',
+ check:'M4 13l5 5L20 6',cross:'m5 5 14 14m0-14L5 19',
+ wheat:'M12 22V9M12 10C7 7 11 3 12 2c1 1 5 5 0 8M12 15q-7 0-7-7 7 0 7 7Zm0 0q7 0 7-7-7 0-7 7Zm0 5q-7 0-7-6 7 0 7 6Zm0 0q7 0 7-6-7 0-7 6Z',
+ alt:'M4 21h16M8 7l4-4 4 4m-4-4v14m-4-4 4 4 4-4',
+ layer:'m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5',
+ battery:'M3 6h15q2 0 2 2v8q0 2-2 2H3q-1 0-1-2V8q0-2 1-2ZM23 10v4M6 10v4M10 10v4M14 10v4',
+ drone:'M10 10 6 6m8 4 4-4m-8 8-4 4m8-4 4 4M9 9h6v6H9ZM7 4a3 3 0 1 0-3 3m16 0a3 3 0 1 0-3-3M4 17a3 3 0 1 0 3 3m10 0a3 3 0 1 0 3-3',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M4.9 5l1.5 1.5m11 11 1.6 1.6M5 19l1.5-1.5m11-11 1.6-1.6',
+ cloud:'M6 19a4.5 4.5 0 0 1-.2-9A7 7 0 0 1 19 11a4 4 0 0 1-.3 8ZM9 19l3-4m2 4 3-4',
+ map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15m6-12v15',
+ camera:'M3 7h4l2-3h6l2 3h4q1 0 1 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 1-2ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+ arrow:'M4 12h16m-6-6 6 6-6 6',
+ back:'M20 12H4m6-6-6 6 6 6',
+ fast:'m3 5 8 7-8 7Zm10 0 8 7-8 7Z',
+ pin:'M19 9c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 14 0ZM15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+ report:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',
+ pause:'M7 5v14m10-14v14',play:'M6 4v16l13-8Z'
+};
+function icon(id){return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[id]}"/></svg>`}
+function btn(id,label,cls='primary'){return `<button type="button" class="${cls}" id="${id}">${label}</button>`}
+function tag(key,str){return `<div class="tag">${icon(key)}${str}</div>`}
+function lamp(p){return p.data.light==='Mixed'?'<span title="Mixed light">◐ </span>':icon(p.data.light==='Sun'?'sun':'cloud')}
+function timeText(seconds){return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
+function measured(){return stage==='inspect'||stage==='review'||stage==='result'}
+function missing(){return Math.round(mean(plots.map(p=>100*p.data.missing/p.data.signal.length)))}
+function announce(s){$('status').textContent=s}
+function step(key,markup,focus=true){
+ cancelAnimationFrame(frameId);
+ stage=key;announce('');$('screen').dataset.stage=key;
+ const i=['plan','fly','inspect','review','result'].indexOf(stage);
+ const cur=i;
+ $('screen').classList.toggle('detail',key==='inspect');
+ lens.wide=false;
+ $('screen').classList.remove('wide');
+ $('scope').innerHTML=key==='inspect'?viewerUI():'';
+ $('steps').innerHTML=['Plan','Fly','Inspect','Report'].map((l,j)=>`<span class="${j===cur?'active':j<cur?'done':''}" ${j===cur?'aria-current="step"':''}><i>${j<cur?icon('check'):j+1}</i>${l}</span>`).join('<em></em>');
+ $('panel').innerHTML=markup;
+ const top=$('maptop');
+ const field=`<span class="badge glass">${icon('map')}Field ${String(caseNo+1).padStart(2,'0')} · Synthetic data</span>`;
+ top.innerHTML=measured()?`<div class="choice glass" role="group" aria-label="Map layer"><button id="rgb">${icon('camera')}RGB</button><button id="mask">${icon('layer')}Mask</button></div><div class="desktop">${field}</div>`:
+  field+`<div id="weather" class="badge glass desktop">${icon('sun')} Broken clouds</div>`;
+ const able=stage==='inspect'||stage==='result';
+ $('plots').innerHTML=plots.map(p=>{
+   const tag=able?'button':'div';
+   return `<${tag} id="p${p.i}" class="plot">
+     <span class="caption"><span class="mark ${p.type?'B':''}">${p.id}</span><span class="name">${p.name}</span></span>
+     ${measured()?`<span class="value" id="v${p.i}"></span>`:''}</${tag}>`;
+ }).join('');
+ if(measured()){
+   for(const p of plots)if(able)$('p'+p.i).onclick=()=>stage==='result'?revealPlot(p):selectPlot(p.i);
+   for(const what of ['rgb','mask'])$(what).onclick=()=>{mode=what;updateMap();render(performance.now())};
+   updateMap();
+ }else $('legend').innerHTML=`<div class="legend"><span><i class="dash"></i>${stage==='plan'?'Flight path':'Remaining route'}</span><span class="desktop mono" id="passes"></span></div>`;
+ position();
+ if(focus){
+   const heading=key==='inspect'?$('scope'):$('panel').querySelector('h1,h2');
+   heading.tabIndex=-1;
+   heading.focus({preventScroll:true});
+   window.scrollTo(0,0);
+ }
+ frameId=requestAnimationFrame(tick);
+}
+function updateMap(){
+ for(const what of ['rgb','mask'])$(what).setAttribute('aria-pressed',mode===what);
+ const lost=missing();
+ $('legend').innerHTML=`<div class="legend">${mode==='mask'?'<span><i class="key"></i>Leaf</span><span><i class="key dirt"></i>Soil</span>':'<span>Visible light</span>'}${lost?`<span><i class="key gap"></i>${lost}% gaps</span>`:''}</div>`;
+ for(const p of plots){
+   const el=$('p'+p.i),checked=checks.includes(p.i),d=p.data;
+   const val=percent(d.cover);
+   $('v'+p.i).innerHTML=(checked?icon('check'):stage==='inspect'?'':lamp(p))+(stage==='inspect'?d.light+' ':'')+val;
+   if(stage==='result')el.setAttribute('aria-label',`Compare true and estimated masks for ${p.id}, ${p.name}`);
+   if(stage==='inspect'){
+     el.classList.toggle('chosen',p.i===chosen);
+     el.setAttribute('aria-pressed',p.i===chosen);
+     el.setAttribute('aria-label',`Plot ${p.id}, ${p.name}, ${d.light}, ${val} estimated${checked?', checked':''}`);
+   }
+ }
+}
+function choices(id,vals,unit){
+ return `<div class="choice" role="group" aria-labelledby="${id}Label">${vals.map(v=>btn(id+v,v+unit,'')).join('')}</div>`;
+}
+function refly(){plan(true,false,true)}
+function plan(focus=true,reset=true,keep=false){
+ if(reset){alt=40;overlap=75}
+ flight=null;mode='rgb';lens=newLens();
+ if(!keep){cut=80;balance=false;checks=[];bias='';chosen=0;firstScore=null}
+ route=routeFor(alt,overlap);
+ step('plan',`<div class="stack">
+  <div class="head brief">${tag('wheat',keep?'Re-fly the same field':'Breeder’s brief')}
+   <h1>Which wheat variety has more green cover today?</h1>
+   <p>${keep?'New battery. Your checks and mask settings are saved. Plan a complete mosaic.':'Compare the ground covered by green leaves across three plot pairs. Submit your report to finish.'}</p>
+  </div><hr>
+  <div><div class="readout"><label class="control" id="altLabel">${icon('alt')} Altitude</label><span class="mono" id="resolution"></span></div>
+  ${choices('alt',[20,40,80],' m')}</div>
+  <div><div class="readout"><label class="control" id="overLabel">${icon('layer')} Image overlap</label><span class="mono" id="frames"></span></div>
+  ${choices('over',[55,75,85],'%')}</div>
+  <div><div class="readout"><span class="control">${icon('battery')} Battery</span><span class="mono" id="cost"></span></div>
+   <div class="meter"><div id="bar"></div></div>
+   <p class="advice" id="tip"></p>
+  </div>
+  ${btn('launch',icon('drone')+' Launch drone')}
+ </div>`,focus);
+ for(const a of [20,40,80])$('alt'+a).onclick=()=>{alt=a;preview(true)};
+ for(const o of [55,75,85])$('over'+o).onclick=()=>{overlap=o;preview(true)};
+ $('launch').onclick=()=>{if(route.cost>limit){alt=40;overlap=75;preview(true)}else launch()};
+ preview(false);
+}
+function preview(say){
+ route=routeFor(alt,overlap);
+ const over=route.cost>limit;
+ for(const a of [20,40,80])$('alt'+a).setAttribute('aria-pressed',a===alt);
+ for(const o of [55,75,85])$('over'+o).setAttribute('aria-pressed',o===overlap);
+ $('resolution').textContent=route.gsd+' cm / pixel';
+ $('frames').textContent=route.shots.length+' frames';
+ $('cost').textContent=timeText(route.cost)+' / '+timeText(limit);
+ $('passes').textContent=route.cols+' passes';
+ $('bar').style.width=Math.min(100,route.cost/limit*100)+'%';
+ $('bar').classList.toggle('warn',over);
+ $('cost').classList.toggle('warn',over);
+ $('tip').classList.toggle('warn',over||overlap<70);
+ $('tip').textContent=over?'Over budget. Fly higher or reduce overlap.':overlap<70?
+ 'Gaps cost 10 points here. Try 75% or more.':alt===80?
+ 'Larger pixels can mix soil and leaves.':
+ 'Lower flights show finer detail but take longer.';
+ $('launch').innerHTML=over?icon('restart')+' Restore balanced plan':icon('drone')+' Launch drone';
+ if(say)announce(`${route.gsd} centimetres per pixel. ${route.shots.length} frames. ${route.cost} seconds. ${$('tip').textContent}`);
+ render(performance.now());
+}
+function launch(){
+ shoot();
+ const now=performance.now();
+ flight={n:0,mix:0,progress:0,elapsed:0,duration:route.cost*145,previous:now,paused:reduced.matches,speed:1};
+ step('fly',`<div class="stack">
+   <div class="head">${tag('drone','Flight in progress')}<h2>Mapping the trial</h2>
+   <p>Watch the camera frames join into one field image, called a mosaic.</p></div>
+   <div><div class="line"><strong id="captures">0 frames</strong><span class="mono" id="progress"></span></div>
+   <div class="meter"><div id="bar"></div></div></div>
+   <div class="stats"><div><small>Altitude</small><strong>${alt} m</strong></div><div><small>Battery left</small><strong id="remaining"></strong></div></div>
+   <div class="note" id="event"></div>
+   <div class="actions">${btn('pause','Pause','secondary')}${btn('speed',icon('fast')+' 3×','secondary')}</div>
+   ${btn('skip','Skip to mosaic '+icon('arrow'))}
+ </div>`);
+ $('pause').onclick=()=>{flight.paused=!flight.paused;flight.previous=performance.now();cancelAnimationFrame(frameId);updateFlight();if(!flight.paused)frameId=requestAnimationFrame(tick)};
+ $('speed').onclick=()=>{flight.speed=flight.speed===1?3:1;$('speed').innerHTML=icon('fast')+(flight.speed===3?' 1×':' 3×');if(flight.paused)$('pause').click()};
+ $('skip').onclick=inspect;
+ updateFlight();
+}
+function updateFlight(){
+ const f=flight,n=Math.min(f.n,route.shots.length),ready=reduced.matches&&f.n===0&&f.paused;
+ $('captures').textContent=n+' / '+route.shots.length+' frames';
+ const pct=Math.round(n/route.shots.length*100);
+ $('progress').textContent=pct+'%';
+ $('bar').style.width=pct+'%';
+ $('remaining').textContent=timeText(limit-Math.round(route.cost*f.progress));
+ $('pause').innerHTML=f.paused?icon('play')+(ready?' Play':' Resume'):icon('pause')+' Pause';
+ $('event').innerHTML=ready?'<strong>Reduced motion is on</strong>Play the flight or skip to your mosaic.':
+   f.paused?'<strong>Flight paused</strong>Resume or skip straight to your field image.':
+   f.progress>=.9?'<strong>Returning to the pad</strong>Preparing your field mosaic.':
+   f.progress<.1?'<strong>Camera ready</strong>Look for changes in light along the route.':
+   '<strong>A cloud crossed the field</strong>Some plots look darker. Will the software still recognise their leaves?';
+ if(f.progress>.1)$('weather').innerHTML=icon('cloud')+' Cloud shadow';
+}
+
+$('help').setAttribute('aria-label','Goals and how to play');
+$('help').innerHTML=icon('help')+'<span class="helpname">Goals &amp; help</span>';
+$('restart').innerHTML=icon('restart');
+terrain=landscape();prepareField();plan(false);
+new ResizeObserver(position).observe($('plotArea'));
+new ResizeObserver(position).observe(world);
+new ResizeObserver(()=>{if(stage==='inspect')paintViewer()}).observe($('scope'));
+reduced.addEventListener('change',()=>{
+ if(stage==='fly'&&reduced.matches&&!flight.paused)$('pause').click();
+ else if(stage==='plan'){cancelAnimationFrame(frameId);position();frameId=requestAnimationFrame(tick)}
+});
+
+
+// The viewer always reads the same raster as the classifier. Its transform affects
+// presentation only. The optional guide is separate from the independent checks.
+const layers=['rgb','split','overlay','mask'];
+function newLens(){
+ return {layer:'split',divider:50,zoom:1,x:.5,y:.5,dots:false,wide:false};
+}
+function guidePoints(p){
+ const d=p.data,rand=seeded(57219+caseNo*331+p.i*719),points=[];
+ for(let j=0;j<10;j++)for(let i=0;i<10;i++){
+   const x=Math.floor((i+.12+.76*rand())*d.w/10);
+   const y=Math.floor((j+.12+.76*rand())*d.h/10);
+   points.push({x:(x+.5)/d.w,y:(y+.5)/d.h,k:y*d.w+x});
+ }
+ return points;
+}
+function guideCount(p){
+ let hits=0,valid=0;
+ for(const {k} of p.data.guide){
+   const label=p.data.label[k];
+   if(label!==2){valid++;hits+=label}
+ }
+ return {hits,valid};
+}
+function viewerUI(){
+ return `<div class="instrument">
+  <div class="switchplot">
+   ${btn('mapBtn',icon('map')+' Overview','')}
+   <select id="pick" aria-label="Select plot">${plots.map(p=>`<option value="${p.i}">${p.id} · ${p.name} · ${p.data.light}</option>`).join('')}</select>
+   ${btn('expand',icon('expand')+' Expand','')}
+  </div>
+  <div id="viewport" class="split" aria-label="Aligned plot images">
+    <canvas id="compare" role="img"></canvas>
+    <span id="leftTag">RGB</span><span id="rightTag">MASK</span>
+    <div id="splitter" tabindex="0" role="slider" aria-label="Drag to compare RGB on the left with the mask on the right" aria-valuemin="4" aria-valuemax="96" aria-orientation="horizontal">${icon('drag')}</div>
+  </div>
+  <div class="modes" role="group" aria-label="Comparison layer">
+    ${layers.map((l,i)=>btn('layer-'+l,['RGB','Split','Overlay','Mask'][i],'')).join('')}
+  </div>
+  <div class="toolbar">
+   <div class="zoomset">
+    <button id="minus" aria-label="Zoom out" title="Zoom out">${icon('minus')}</button>
+    <button id="fit" title="Fit whole plot" aria-label="Fit whole plot">1×</button>
+    <button id="plus" aria-label="Zoom in" title="Zoom in">${icon('plus')}</button>
+   </div>
+   <span id="viewTip"></span>
+   ${btn('dots',icon('grid')+' 100 points','')}
+  </div>
+ </div>`;
+}
+function inspect(){
+ step('inspect',`<div class="stack inspector">
+  ${btn('toPlot','','secondary')}
+  <div>
+   <div class="coverHead">
+    <div><h2>Green cover</h2><span id="forPlot"></span></div>
+    <strong id="reading" aria-label="Estimated green cover"></strong>
+   </div>
+   <div id="coverage" aria-hidden="true"><span></span></div>
+   <div class="coverkey"><span><i class="key"></i>Green leaf</span><span><i class="key dirt"></i><span id="soil"></span></span><span id="gaps"></span></div>
+   <p id="denominator"></p>
+   <p id="dotNote" hidden></p>
+  </div>
+  <div class="tuning">
+    <button class="toggle" role="switch" id="balance"><span class="control">${icon('cloud')} Balance shade</span><i></i></button>
+    <div class="tune"><label for="cut"><span>Green </span>cutoff</label><div class="scrub"><input id="cut" type="range" min="10" max="165" step="1" value="${cut}"></div><output id="cutRead" for="cut"></output></div>
+    <div class="tuneInfo"><small>Lower counts more leaf pixels.</small>${btn('resetCut','Reset to 80','textbtn')}</div>
+  </div>
+  <div class="checks">
+   <div class="pair"><h3 id="checkTitle">Field checks</h3>${btn('hint',icon('help')+' Hint','textbtn')}</div>
+   <div id="checks"></div>
+   </div>
+  <p id="nextGoal"></p>
+  <div id="flightWarning" ${missing()?'':'hidden'}>${missing()}% of the field is missing. ${btn('replan','Re-fly with more overlap','textbtn')}</div>
+  ${btn('review','Compare varieties '+icon('arrow'))}
+ </div>`);
+ mountViewer();
+ $('balance').onclick=()=>{balance=!balance;changeMask()};
+ $('cut').oninput=e=>{cut=+e.target.value;changeMask()};
+ $('resetCut').onclick=()=>{cut=80;$('cut').value=cut;changeMask()};
+ $('review').onclick=review;
+ $('replan').onclick=refly;
+ $('toPlot').onclick=()=>selectPlot(chosen,true);
+ $('hint').onclick=inspectionHint;
+ redrawInspection();
+}
+function mountViewer(){
+ $('pick').onchange=e=>selectPlot(+e.target.value);
+ $('mapBtn').onclick=()=>{
+   lens.wide=false;
+   $('screen').classList.remove('detail','wide');
+   position();window.scrollTo(0,0);
+   $('p'+chosen).focus({preventScroll:true});
+   announce('Field overview. Select a plot to open the comparison.');
+ };
+ $('expand').onclick=toggleSize;
+ for(const l of layers)$('layer-'+l).onclick=()=>{lens.layer=l;paintViewer()};
+ $('dots').onclick=()=>{
+   lens.dots=!lens.dots;
+   if(lens.dots){lens.layer='rgb';zoomTo(1)}
+   paintViewer();announce(lens.dots?$('dotNote').textContent:'Point guide off.');
+ };
+ $('minus').onclick=()=>zoomTo(lens.zoom/2);
+ $('plus').onclick=()=>zoomTo(lens.zoom*2);
+ $('fit').onclick=()=>zoomTo(1);
+ const box=$('viewport'),handle=$('splitter');
+ handle.onkeydown=e=>{
+   const dx=e.shiftKey?10:2;
+   let changes={ArrowLeft:lens.divider-dx,ArrowRight:lens.divider+dx,ArrowDown:lens.divider-dx,ArrowUp:lens.divider+dx,Home:4,End:96};
+   if(Object.hasOwn(changes,e.key)){e.preventDefault();e.stopPropagation();moveDivider(changes[e.key])}
+ };
+ box.onkeydown=e=>{
+   if(e.target!==box)return;
+   const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+   if(Object.hasOwn(dirs,e.key)){
+     e.preventDefault();const [x,y]=dirs[e.key];
+     lens.x+=x*.16/lens.zoom;lens.y+=y*.16/lens.zoom;clampLens();paintViewer();
+   }
+   if(e.key==='Home'){e.preventDefault();zoomTo(1)}
+ };
+ let drag=null;
+ function move(e){
+   if(!drag||drag.id!==e.pointerId)return;
+   const a=box.getBoundingClientRect();
+   if(drag.split)moveDivider(100*(e.clientX-a.left)/a.width);
+   else{
+     lens.x=drag.x-(e.clientX-drag.u)/a.width/lens.zoom;
+     lens.y=drag.y-(e.clientY-drag.v)/a.height/lens.zoom;
+     clampLens();paintViewer();
+   }
+ }
+ box.onpointerdown=e=>{
+   if(drag||e.button!==0)return;
+   const split=lens.layer==='split'&&(handle.contains(e.target)||lens.zoom===1);
+   if(!split&&lens.zoom===1)return;
+   drag={id:e.pointerId,x:lens.x,y:lens.y,u:e.clientX,v:e.clientY,split};
+   box.setPointerCapture(e.pointerId);move(e);
+ };
+ box.onpointermove=move;
+ box.onlostpointercapture=box.onpointercancel=box.onpointerup=e=>{if(drag?.id===e.pointerId)drag=null};
+}
+function moveDivider(value){lens.divider=clamp(Math.round(value),4,96);paintViewer()}
+function clampLens(){
+ const r=.5/lens.zoom;
+ lens.x=clamp(lens.x,r,1-r);lens.y=clamp(lens.y,r,1-r);
+}
+function zoomTo(z){
+ lens.zoom=clamp(z,1,8);clampLens();paintViewer();
+ announce(`${lens.zoom} times zoom. ${lens.zoom===1?'Whole plot visible.':'Pan by dragging or using the arrow keys on the image.'}`);
+}
+function toggleSize(){
+ lens.wide=!lens.wide;
+ $('screen').classList.toggle('wide',lens.wide);
+ window.scrollTo(0,0);position();paintViewer();
+}
+document.addEventListener('keydown',e=>{
+ if(stage==='inspect'&&e.key==='Escape'&&!$('guide').open&&lens.wide){
+   toggleSize();$('expand').focus({preventScroll:true});
+ }
+});
+function selectPlot(i,focus=false){
+ const changed=chosen!==i;
+ chosen=i;
+ if(changed){lens.x=lens.y=.5}
+ const overview=!$('screen').classList.contains('detail');
+ if(overview){$('screen').classList.add('detail');position()}
+ redrawInspection();
+ if(overview||focus){window.scrollTo(0,0);$('pick').focus({preventScroll:true})}
+ const p=plots[i];
+ announce(`Plot ${p.id}, ${p.data.light}. Whole plot mask cover ${percent(p.data.cover)}.`);
+}
+function paintViewer(){
+ if(stage!=='inspect'||!$('screen').classList.contains('detail'))return;
+ const p=plots[chosen],d=p.data,l=lens.layer,z=lens.zoom,split=l==='split';
+ const el=$('compare'),box=$('viewport'),handle=$('splitter');
+ // Both layers use one transform and one clipping edge, even on high-DPI phones.
+ const m=clamp(Math.ceil(box.clientWidth*Math.max(1.5,devicePixelRatio)/12),32,144);
+ const w=m*12,h=m*13;
+ if(el.width!==w||el.height!==h){el.width=w;el.height=h}
+ const ctx=el.getContext('2d');
+ const x0=w*(.5-lens.x*z),y0=h*(.5-lens.y*z),xw=z*w,yh=z*h;
+ const edge=Math.round(w*lens.divider/100);
+ ctx.clearRect(0,0,w,h);
+ drawPlot(ctx,p,l==='mask'?'mask':'rgb',x0,y0,xw,yh);
+ if(split){
+   ctx.save();ctx.beginPath();ctx.rect(edge,0,w-edge,h);ctx.clip();
+   drawPlot(ctx,p,'mask',x0,y0,xw,yh);ctx.restore();
+ }else if(l==='overlay'){
+   // Only the predicted leaves receive ink. The original image remains visible.
+   ctx.save();ctx.imageSmoothingEnabled=false;
+   ctx.drawImage(d.ink,x0,y0,xw,yh);ctx.restore();
+ }
+ if(lens.dots){
+   const r=clamp(4.5*Math.sqrt(z),4.5,8)*w/Math.max(1,box.clientWidth);
+   for(const pt of d.guide){
+     const x=x0+xw*pt.x,y=y0+yh*pt.y;
+     if(x < -r||x>w+r||y < -r||y>h+r)continue;
+     const lost=d.label[pt.k]===2;
+     for(const [color,f] of [['#0c201e',.69],['#fffdf2',.32]]){
+       if(lost){
+         stroke(ctx,x-r,y-r,x+r,y+r,color,f*r);
+         stroke(ctx,x-r,y+r,x+r,y-r,color,f*r);
+       }else{
+         ctx.strokeStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.lineWidth=r*f;ctx.stroke();
+       }
+     }
+   }
+   const {hits,valid}=guideCount(p);
+   const sample=valid===100?'Each ring centred on a leaf adds 1 percentage point.':
+     `Skip ${100-valid} crosses in gaps. Divide hits by ${valid} valid points.`;
+   $('dotNote').innerHTML=l==='rgb'?`<b>Estimate by eye.</b> ${sample} ${z>1?'Use 1× to see all points.':'Switch to Mask to compare.'}`:
+     `<b>Mask at guide points</b> · ${hits}/${valid} leaf hits ≈ ${Math.round(100*hits/valid)}% rough cover. ${z>1?'Whole plot. Use 1× to see all points.':sample}${l==='overlay'?' Cyan marks mask leaves.':''}`;
+ }else if(l==='overlay'){
+   $('dotNote').innerHTML='<b>Overlay</b> · Cyan marks predicted leaves. Look for untinted leaves or tinted soil.';
+ }
+ $('dotNote').hidden=!(lens.dots||l==='overlay');
+ box.classList.toggle('split',split);box.classList.toggle('canPan',z>1);
+ box.tabIndex=z>1?0:-1;
+ box.setAttribute('aria-label',z===1?'Aligned plot images':'Zoomed plot. Drag or use arrow keys to pan.');
+ el.setAttribute('aria-label',`${p.id}, ${l==='split'?'RGB on left, mask on right':l} at ${z} times zoom. Mask cover ${percent(d.cover)} across the whole plot.`);
+ handle.hidden=!split;handle.style.left=lens.divider+'%';
+ handle.setAttribute('aria-valuenow',lens.divider);
+ handle.setAttribute('aria-valuetext',`${lens.divider}% RGB on left, ${100-lens.divider}% mask on right`);
+ $('leftTag').hidden=lens.divider<22||lens.dots;
+ $('rightTag').hidden=lens.divider>76||lens.dots;
+ for(const key of layers)$('layer-'+key).setAttribute('aria-pressed',l===key);
+ $('dots').setAttribute('aria-pressed',lens.dots);
+ $('fit').textContent=z+'×';$('minus').disabled=z===1;$('plus').disabled=z===8;
+ $('viewTip').textContent=z>1?'Drag to pan':split?(mobile.matches?'Drag ↔':'Drag to compare'):'Whole plot';
+ $('expand').innerHTML=lens.wide?icon('cross')+' Close':icon('expand')+' Expand';
+ $('expand').setAttribute('aria-expanded',lens.wide);
+}
+function changeMask(){
+ recompute();mode='mask';
+ if(lens.layer==='rgb')lens.layer='split';
+ redrawInspection();
+ const p=plots[chosen];announce(`${p.id} whole plot mask ${percent(p.data.cover)}. ${balance?'Shade balanced.':'Raw light.'}`);
+}
+function checkedFor(light){return checks.find(i=>plots[i].data.light===light)}
+function findLight(light){
+ return plots.find(p=>p.data.light===light&&p.type===plots[chosen].type)||plots.find(p=>p.data.light===light);
+}
+function targetPlot(light){
+ const i=checkedFor(light);
+ if(i!==undefined)return plots[i];
+ return plots[chosen].data.light===light?plots[chosen]:findLight(light);
+}
+function checkSlot(light){
+ const ready=checkedFor(light)===undefined,q=targetPlot(light);
+ const glyph=icon(light==='Shade'?'cloud':'sun'),key=light.toLowerCase();
+ const attrs=`id="check${light}" type="button" class="sampleline ${ready?'active':'taken'}"`;
+ if(ready){
+   return `<button ${attrs} aria-label="Check ${key} · ${q.id}. Record field sample for ${q.name} in ${key}">
+      <span>${glyph}Check ${key} · ${q.id}</span></button>`;
+ }
+ const delta=round(round(q.data.cover)-q.observed);
+ return `<button ${attrs} aria-label="${q.id} ${key} recorded. Field ${percent(q.observed)}, mask ${percent(q.data.cover)}, difference ${signed(delta)} percentage points. View sample">
+   <span>${icon('check')}${q.id} · ${light}</span>
+   <b>Field ${percent(q.observed)}</b><small>Mask ${percent(q.data.cover)}</small>
+   <strong>${signed(delta)} pp ↗</strong></button>`;
+}
+function useCheck(light){
+ const i=checkedFor(light);
+ if(i!==undefined){revealCheck(plots[i]);return}
+ const p=targetPlot(light);
+ if(chosen!==p.i){chosen=p.i;lens.x=lens.y=.5}
+ checks.push(p.i);redrawInspection();
+ if(!$('screen').classList.contains('detail'))position();
+ const b=$('check'+light);b.focus({preventScroll:true});
+ b.scrollIntoView({block:'nearest'});
+ announce(`${p.id} measured. Field ${percent(p.observed)}. Mask ${percent(p.data.cover)}. ${$('nextGoal').textContent}`);
+}
+function goToCheck(){
+ const light=checkedFor('Shade')===undefined?'Shade':'Sun';
+ chosen=targetPlot(light).i;lens.x=lens.y=.5;inspect();
+ const b=$('check'+light);
+ b.focus({preventScroll:true});b.scrollIntoView({block:'center'});
+ announce(`Select Check ${light} for ${plots[chosen].id} to record the measurement. Current settings retained.`);
+}
+function redrawInspection(){
+ const p=plots[chosen],d=p.data;
+ $('pick').value=chosen;
+ $('toPlot').innerHTML=icon('expand')+' Inspect plot '+p.id;
+ $('reading').textContent=percent(d.cover);
+ $('forPlot').textContent='Mask · whole plot '+p.id;
+ $('reading').setAttribute('aria-label','Estimated whole-plot green cover '+percent(d.cover));
+ $('coverage').firstElementChild.style.width=d.cover+'%';
+ $('soil').textContent='Soil '+percent(100-round(d.cover));
+ $('gaps').innerHTML=(d.missing?'<i class="key gap"></i>':'')+percent(100*d.missing/d.signal.length)+' missing';
+ $('gaps').classList.toggle('warn',!!d.missing);
+ $('denominator').textContent=`${d.green.toLocaleString('en-US')} green pixels ÷ ${d.valid.toLocaleString('en-US')} valid pixels${d.missing?' · striped gaps excluded':''}`;
+ $('checkTitle').textContent=`Field checks · ${checks.length}/2`;
+ $('checks').innerHTML=['Shade','Sun'].map(checkSlot).join('');
+ for(const light of ['Shade','Sun'])$('check'+light).onclick=()=>useCheck(light);
+ $('nextGoal').textContent=checks.length===2?
+   'Mask minus field, in percentage points (pp). Tune the mask for both light conditions.':
+   checks.length?'One sample saved. Take the other check for 10 points. Gaps are mask minus field in percentage points (pp).':
+   'Check shade and sun for 10 points. Each records 200 ground observations. Balancing shade only changes the mask.';
+ $('balance').setAttribute('aria-checked',balance);
+ $('cutRead').textContent=cut;
+ updateMap();paintViewer();render(performance.now());
+}
+function originalPairs(){
+ if(!checks.length)return '';
+ const rows=checks.map(i=>{
+   const p=plots[i];
+   return `<tr><th>${p.id} ${p.data.light}</th><td>${percent(p.observed)}</td><td>${percent(p.data.initial)}</td></tr>`;
+ }).join('');
+ return `<table aria-label="Ground samples and uncorrected mask at cutoff 80"><thead><tr><th>Plot</th><th>Field</th><th>First mask</th></tr></thead><tbody>${rows}</tbody></table>
+  <p class="small">First mask uses cutoff 80 with no shade adjustment. Where was its gap from the ground sample largest?</p>`;
+}
+function inspectionHint(){
+ const large=checks.some(i=>Math.abs(plots[i].data.cover-plots[i].observed)>9);
+ const text=checks.length<2?'Use two independent samples. Check one shaded and one sunny plot, ideally of the same variety. Look for a mismatch that appears mainly in one light condition.':
+   large?'A negative gap means the mask sees fewer leaves than the observer. If one plot is far off, compare RGB and overlay there and try changing how the mask handles light. If both are low, try lowering the cutoff. If both are high, raise it.':
+   'Small gaps are normal with 200 random observations. Avoid forcing an exact match to one plot. Compare the three pairs and think about how the original mask treated dark leaves.';
+ showGuide('Reading the mask',`<p>${text}</p>${originalPairs()}
+   <p>Drag the divider across the same row. The mask shows predicted leaves in lime and soil in charcoal. In Overlay, cyan marks the prediction over the photograph.</p>
+   <p>The cutoff tests 2 × green − red − blue. Balancing shade adjusts this score for local light. Both settings apply to all six plots.</p>
+   <p class="small">Try the optional 100 points for a rough count. The score uses every mapped pixel, even when you zoom.</p>`,'Back to the plot');
+}
+function revealCheck(p){
+ const hits=p.observed*2;
+ showGuide(`${p.id} · ${p.name} · ${p.data.light}`,`
+  <p>A simulated observer recorded green leaves at <b>${hits} of 200</b> random points in this plot. That gives ${percent(p.observed)} cover. Your mask estimates ${percent(p.data.cover)}.</p>
+  <div class="samples"><canvas id="ground" width="384" height="416" role="img" aria-label="Map of 200 sampled points, ${hits} leaves and ${200-hits} bare soil"></canvas></div>
+  <div class="explain"><strong>● Leaf hit</strong><strong>× Bare soil</strong></div>
+  <p class="small">A different sample could give a different percentage. Check for a large mismatch in just one light condition before moving the cutoff for the whole field.</p>`,'Back to mask');
+ const ctx=$('ground').getContext('2d');
+ rect(ctx,0,0,W,H,'#e7eada');
+ for(const k of p.points){
+   const x=8+(k%W)*(W-16)/W,y=8+(k/W|0)*(H-16)/H;
+   if(p.leaf[k])ellipse(ctx,x,y,5,5,'#226342');
+   else{
+     stroke(ctx,x-4,y-4,x+4,y+4,'#964924',3);
+     stroke(ctx,x-4,y+4,x+4,y-4,'#964924',3);
+   }
+ }
+}
+function revealPlot(p){
+ const d=p.data,gaps=round(100*d.missing/d.signal.length);
+ showGuide(`${p.id} · ${p.name}`,`
+   <p>Compare the mask you submitted with the full simulated plant map for this plot.</p>
+   <div class="compare">
+    <div><b>Yours · ${percent(d.cover)}</b><canvas id="submitted" width="384" height="416" aria-label="Estimated canopy mask"></canvas></div>
+    <div><b>True · ${percent(p.truth)}</b><canvas id="actual" width="384" height="416" aria-label="Simulated ground truth"></canvas></div>
+   </div>
+   <p class="small"><i class="key"></i>Green leaf &nbsp; <i class="key dirt"></i>Soil ${gaps?` &nbsp; <i class="key gap"></i>${gaps}% missing`:''}</p>
+   <p>${p.data.light} · ${route.gsd} cm pixels · cutoff ${cut} · ${balance?'balanced shade':'raw light'}</p>`,'Back to report');
+ drawPlot($('submitted').getContext('2d'),p,'mask',0,0,W,H);
+ const truth=new Uint8ClampedArray(N*4);
+ for(let k=0;k<N;k++){
+   const j=k*4,green=p.leaf[k];
+   truth[j]=green?185:39;truth[j+1]=green?250:51;truth[j+2]=green?98:49;truth[j+3]=255;
+ }
+ raster(truth,W,H,$('actual'));
+}
+function review(){
+ const s=summarize(plots),[a,b]=s;
+ const gap=round(a.est-b.est),lost=missing();
+ const line=gap===0?'The two estimates are tied.':`${gap>0?'Aster':'Briar'} leads by ${Math.abs(gap).toFixed(1)} percentage points.`;
+ const gaps=a.vals.map((v,i)=>Math.abs(v-b.vals[i]));
+ const disagreements=a.vals.some((v,i)=>(v-b.vals[i])*gap<0);
+ const spread=disagreements?'The blocks disagree on the leader. A different set of plots could change the result.':
+   `The gap ranges from ${round(Math.min(...gaps)).toFixed(1)} to ${round(Math.max(...gaps)).toFixed(1)} points across just three pairs. Another trial could differ.`;
+ const rows=[0,1,2].map(i=>`<tr><th scope="row">Block ${i+1}</th>${s.map(t=>`<td>${percent(t.vals[i])}</td>`).join('')}</tr>`).join('');
+ step('review',`<div class="stack dense" id="reviewSheet">
+  <div class="head">${tag('report',firstScore===null?'Final step · Report':'Practice · Revise report')}<h2>Compare green cover</h2>
+  <p>Each plot counts equally. Choose a field note and submit to finish.</p></div>
+  <table aria-label="Estimated green cover by block"><thead><tr><th scope="col">Plot pair</th><th scope="col">Aster</th><th scope="col">Briar</th></tr></thead>
+  <tbody>${rows}</tbody><tfoot><tr><th scope="row">Mean</th><td>${percent(a.est)}</td><td>${percent(b.est)}</td></tr></tfoot></table>
+  <div class="note"><strong>${line}</strong>${lost?`${lost}% of the area is missing. Your means may be biased if gaps hide more leaves than soil.`:
+   spread}</div>
+  ${reportChecklist()}
+  <div><label class="control" for="bias">What affected the original mask?</label>
+   <select id="bias"><option value="">Choose a field note…</option>
+    <option value="soil">Sunlit soil looked like leaves</option>
+    <option value="shade">Shade hid green leaves</option>
+    <option value="none">No clear lighting bias</option>
+   </select>
+  </div>
+
+  <div class="actions">${btn('back',icon('back')+' Inspect','secondary')}${btn('submit','Submit '+icon('arrow'))}</div>
+ </div>`);
+ $('bias').value=bias;$('submit').disabled=!bias;
+ $('bias').onchange=e=>{bias=e.target.value;$('submit').disabled=!bias};
+ $('back').onclick=inspect;$('submit').onclick=report;
+ if($('addChecks'))$('addChecks').onclick=goToCheck;
+ if($('replan'))$('replan').onclick=refly;
+ $('reportHint').onclick=needHelp;
+}
+function skippedChecks(){
+ return ['Shade','Sun'].filter(l=>checkedFor(l)===undefined);
+}
+function neededLabel(){
+ const open=skippedChecks();
+ return open.length===2?'Add field checks':open.length?`Check ${open[0].toLowerCase()}`:'Both recorded';
+}
+function needHelp(){
+ const missingMap=missing()>0,open=skippedChecks();
+ showGuide('Before you submit',`
+   <p>${missingMap?'The stripes are missing observations. Re-fly this field with more overlap for a chance at full marks.':
+   open.length?'Use the field check row to take the missing sample or samples. The shade switch adjusts the mask without recording a measurement.':
+   'Compare how far the first mask was from each ground observation. Which light condition had a larger mismatch? Use your field note to explain it.'}</p>
+   ${originalPairs()}
+   <p>Submitting a note finishes the mission. Your mark depends on two means, the leader, a complete mosaic, two field checks and your diagnosis. You can revise a submission for practice.</p>`,'Back to report');
+}
+function reportChecklist(){
+ const lost=missing(),open=skippedChecks();
+ return `<div class="reportSteps">
+  <div class="line"><strong>For full marks</strong>${btn('reportHint',icon('help')+' Hint','textbtn')}</div>
+  <div class="checkitem ${lost?'warn':'good'}">${icon(lost?'cross':'check')}<span class="desc">${lost?`${lost}% missing`:'Full mosaic'} · 10 pts</span>${lost?btn('replan','Re-fly '+icon('arrow'),'textbtn'):''}</div>
+  <div class="checkitem ${open.length?'warn':'good'}">${icon(open.length?'cross':'check')}<span class="desc">Sun + shade ${checks.length}/2 · 10 pts</span>${open.length?btn('addChecks',neededLabel()+' '+icon('arrow'),'textbtn'):''}</div>
+  <p class="small">Each mean within ±5 percentage points earns 30. Correct leader and field note earn 10 each. These are scored on submission.</p>
+ </div>`;
+}
+function resultItem(label,won,detail,action){
+ return `<div class="criterion ${won?'good':'warn'}">
+   <div class="checkitem">${icon(won?'check':'cross')}<span class="desc">${label}</span><b>${won?'10':'0'}/10</b></div>
+   ${won?'':`<div class="fix"><div>${detail}</div>${action}</div>`}
+ </div>`;
+}
+function report(){
+ const {summary,win,lead,credit,points}=grade(plots,checks,bias);
+ const perfect=points===100,practice=firstScore!==null;
+ if(!practice)firstScore=points;
+ const missed=summary.filter(t=>!t.ok);
+ const wrong=missed.map(t=>t.name+(t.error>0?' too high':' too low')).join(', ');
+ const advice=!balance&&missed.some(t=>t.error<0)?'Compare shaded leaves before and after balancing light.':
+   missed.every(t=>t.error>0)?'Raise the cutoff to reject more soil.':
+   missed.every(t=>t.error<0)?'Lower the cutoff to recover missed leaves.':'Compare both field checks before moving the cutoff.';
+ const open=skippedChecks();
+ const reason=open.length===2?'No ground samples. Use Check shade and Check sun.':`The ${open[0]?.toLowerCase()} sample is missing. Measure it on this field.`;
+ const rows=summary.map(t=>`<tr><th scope="row">${t.name}</th><td>${percent(t.est)}</td><td>${percent(t.truth)}</td><td class="${t.ok?'good':'warn'}">${signed(t.error)}</td><td>${t.ok?30:0}/30</td></tr>`).join('');
+ step('result',`<div class="stack dense" id="results">
+  <div class="line"><div class="head">${tag('check','Mission complete')}<h2>${perfect?'Full marks!':'Report submitted'}</h2></div>
+   <div class="score" style="--pct:${points}%" aria-label="Score ${points} out of 100"><b>${points}<small>/ 100</small></b></div></div>
+  <div>${practice?`<div class="small practice">Practice run · First score ${firstScore}/100</div>`:''}
+   <p><strong>${names[win]} had more green cover.</strong> Cover alone cannot establish yield or nitrogen status.</p></div>
+  <div>
+   <table aria-label="Estimated and true simulated cover"><thead><tr><th>Wheat</th><th>Yours</th><th>True</th><th>Error</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table>
+   <small>Each error within ±5 percentage points earns 30.</small>
+   ${missed.length?`<div class="fix"><div><b>${wrong}.</b> ${advice}</div>${btn('fixMask','Tune mask '+icon('arrow'),'textbtn')}</div>`:''}
+  </div>
+  <div class="scoreRows">
+   ${resultItem('Sun + shade checks',credit[4],reason,btn('addChecks',neededLabel()+' '+icon('arrow'),'textbtn'))}
+   ${resultItem('Full mosaic',credit[3],`${missing()}% missing. Increase overlap on this field.`,btn('replan','Re-fly '+icon('arrow'),'textbtn'))}
+   ${resultItem('Correct leader',credit[2],lead===-1?'Your means tied. Recheck the mask for missed leaves.':`Your means favoured ${names[lead]}. Recheck the shaded plots.`,btn('fixLeader','Inspect '+icon('arrow'),'textbtn'))}
+   ${resultItem('Bias identified',credit[5],`Your note ${bias==='none'?'missed the effect of shade':'blamed bright soil'}. Revise it using both light conditions.`,btn('fixNote','Edit note '+icon('arrow'),'textbtn'))}
+  </div>
+  <div class="note"><strong>Shade hid green leaves.</strong>Dark leaves fell below the original cutoff. ${perfect?'Select a plot on the map to compare your mask with the true one.':'Use the links above to improve this report for practice. Your settings and samples stay with this field.'}</div>
+  <div class="actions">${btn('retry','Re-fly field','secondary')}${btn('fresh','New field '+icon('arrow'),perfect?'primary':'secondary')}</div>
+  <div><small>Explore DRESSPP online</small>
+   <div class="links">${[['3 · Flights','03-uav-sensor-mission'],['4 · Field checks','04-ground-truthing-protocols'],['6 · Mosaics','06-data-processing-chain'],['7 · Indices','07-vegetation-indices']].map(([l,path])=>`<a href="https://book-dresspp.paglab.org/ch${path}" target="_blank" rel="noopener noreferrer">${l}</a>`).join('')}</div></div>
+ </div>`);
+ $('retry').onclick=refly;
+ $('fresh').onclick=()=>{caseNo++;prepareField();plan()};
+ if($('addChecks'))$('addChecks').onclick=goToCheck;
+ if($('replan'))$('replan').onclick=refly;
+ for(const id of ['fixMask','fixLeader'])if($(id))$(id).onclick=()=>{chosen=0;inspect()};
+ if($('fixNote'))$('fixNote').onclick=()=>{review();$('bias').focus()};
+}
+function showGuide(title,content,action,callback){
+ const dialog=$('guide'),resume=stage==='fly'&&!flight.paused;
+ if(resume)$('pause').click();
+ dialog.innerHTML=`<h2 id="modalTitle">${title}</h2>${content}
+ <form method="dialog" class="actions">${callback?'<button class="secondary" value="cancel">Cancel</button>':''}<button value="go" class="primary">${action}</button></form>`;
+ dialog.returnValue='';
+ dialog.onclose=()=>{
+   if(callback&&dialog.returnValue==='go')callback();
+   else if(resume&&stage==='fly'&&flight.paused)$('pause').click();
+ };
+ dialog.showModal();
+}
+function resetDialog(keep=false){
+ showGuide('Restart this field?',`<p>You will get a fresh battery on the same simulated field. This clears your flight, field checks and estimates.</p>`,'Restart',()=>plan(true,!keep));
+}
+$('restart').onclick=()=>resetDialog();
+$('help').onclick=()=>showGuide('How to play',`
+<p><b>1 · Plan one flight.</b> Find which wheat variety covers more ground with green leaves. Plot 1A is Aster in block 1. Its neighbour 1B is Briar in the same block.</p>
+<p><b>2 · Fly.</b> Lower altitude gives smaller pixels. More overlap helps join images along and across the route. Both use battery time. You can skip the animation.</p>
+<p><b>3 · Inspect.</b> Drag the divider to compare aligned images. Use + for detail and drag to pan. Open Overview to switch plots. Check shade and Check sun each record one independent ground sample. Balancing shade only changes the mask.</p>
+<p>The mask compares a green score from the red, green and blue (RGB) image with your cutoff. Balancing shade divides the score by simulated local light. Cover divides leaf pixels by all mapped pixels, including soil. Stripes mean missing data.</p>
+<p><b>4 · Report.</b> Add a field note and submit to finish. Select a plot after scoring to see the true mask.</p>
+<div class="points"><b>How to earn 100 points</b><br>30 per variety mean within ±5 percentage points. Add 10 each for a complete mosaic, both light checks, the correct leader and a correct note about the initial mask. Scoring uses means rounded to one decimal.</div>
+<p class="small">All data and flight costs are simulated for learning. Use Tab, Enter or Space and arrow keys. No account or network required.</p>`,'Got it');
+</script>
+</body>
+</html>
+
