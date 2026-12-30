@@ -34,6 +34,7 @@ Contributions, bug reports, and teaching ideas from students, instructors, and r
 
 - Keep the game self-contained in `index.html` (no required build step, external runtime dependencies, or login).
 - Test locally by opening `index.html` directly in a modern browser (checking both desktop and mobile viewports when editing layout or controls).
+- Every pull request runs an automated **Game Smoke Test** (desktop and mobile browser check) that must pass before merging.
 - Keep pull requests focused and include a short summary of what changed and how you tested it.
 - Pull requests are reviewed before merging; changes merged into `main` are automatically deployed to [game-dresspp.paglab.org](https://game-dresspp.paglab.org/) and [paglab.github.io/game-dresspp](https://paglab.github.io/game-dresspp/).
 
