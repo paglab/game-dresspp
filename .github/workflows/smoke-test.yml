@@ -134,10 +134,18 @@ jobs:
             await resetBtn.waitFor({ state: 'visible', timeout: 5000 });
             await helpBtn.waitFor({ state: 'visible', timeout: 5000 });
 
+            // Launch drone and verify mission progresses to flight/mapping stage
             await launchBtn.click();
-            await page.waitForTimeout(800);
-            await resetBtn.click();
+            const skipBtn = page.getByRole('button', { name: /skip to mosaic/i });
+            await skipBtn.waitFor({ state: 'visible', timeout: 5000 });
+            await skipBtn.click();
             await page.waitForTimeout(400);
+
+            // Reset mission via confirmation dialog and verify clean return to launch state
+            await resetBtn.click();
+            const confirmRestart = page.getByRole('button', { name: /^restart$/i });
+            await confirmRestart.waitFor({ state: 'visible', timeout: 5000 });
+            await confirmRestart.click();
             await launchBtn.waitFor({ state: 'visible', timeout: 5000 });
 
             assert.deepEqual(externalRequests, [], `${label}: unexpected external runtime requests`);
