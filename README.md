@@ -1,11 +1,5 @@
 <p>
-  <a href="https://game-dresspp.paglab.org/">
-    <img src="assets/field-flight-logo.svg" alt="Field Flight logo" width="64" height="64">
-  </a>
-  &nbsp;&nbsp;
-  <a href="https://paglab.org/">
-    <img src="assets/paglab-logo.png" alt="TUM Precision Agriculture Lab logo" width="64" height="64">
-  </a>
+  <a href="https://game-dresspp.paglab.org/"><img src="assets/field-flight-logo.svg" alt="Field Flight logo" width="64" height="64"></a>&nbsp;&nbsp;<a href="https://paglab.org/"><img src="assets/paglab-logo.png" alt="TUM Precision Agriculture Lab logo" width="64" height="64"></a>
 </p>
 
 # Field Flight · DRESSPP
